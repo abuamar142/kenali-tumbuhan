@@ -1,9 +1,9 @@
 import type { TemplateConfig } from '@/types'
 import { PlantCardTemplate, type CardContent } from '@/templates/PlantCardTemplate'
-import { CARD_PX } from '@/templates/template-config'
+import { CARD_MM, CARD_PX } from '@/templates/template-config'
 import { useElementSize } from '@/hooks/useElementSize'
 
-/** Kartu A5 yang diskalakan agar muat di area preview, proporsi tetap 148:210. */
+/** Kartu B5 yang diskalakan agar muat di area preview, proporsi tetap 176:250. */
 export function CardPreview({ card, template }: { card: CardContent; template: TemplateConfig }) {
   const [ref, size] = useElementSize<HTMLDivElement>()
   const scale = size.width ? Math.min(size.width / CARD_PX.width, size.height / CARD_PX.height, 1.6) : 0
@@ -17,7 +17,7 @@ export function CardPreview({ card, template }: { card: CardContent; template: T
               <PlantCardTemplate card={card} template={template} />
             </div>
           </div>
-          <p className="absolute -bottom-6 left-0 right-0 text-center text-[11px] font-medium tracking-wide text-stone-400">A5 · 148 × 210 mm · {Math.round(scale * 100)}%</p>
+          <p className="absolute -bottom-6 left-0 right-0 text-center text-[11px] font-medium tracking-wide text-stone-400">{`B5 · ${CARD_MM.width} × ${CARD_MM.height} mm · ${Math.round(scale * 100)}%`}</p>
         </div>
       )}
     </div>

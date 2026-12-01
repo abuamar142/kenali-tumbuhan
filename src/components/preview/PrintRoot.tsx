@@ -3,7 +3,7 @@ import type { PlantCard, TemplateConfig } from '@/types'
 import { PlantCardTemplate } from '@/templates/PlantCardTemplate'
 
 /**
- * Kartu ukuran asli (148 × 210 mm) untuk print dan export.
+ * Kartu ukuran asli (176 × 250 mm) untuk print dan export.
  * Di layar diletakkan di luar viewport; saat print hanya elemen ini yang tampil.
  */
 export function PrintRoot({ cards, template }: { cards: PlantCard[]; template: TemplateConfig }) {

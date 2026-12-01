@@ -113,7 +113,7 @@ export function TemplateEditor({ template, onChange, onReset }: Props) {
 function LayoutThumb({ id }: { id: string }) {
   const block = 'rounded-[3px] bg-forest-200'
   return (
-    <div className="mx-auto flex aspect-[148/210] w-16 flex-col gap-1 rounded-md border border-stone-200 bg-white p-1.5">
+    <div className="mx-auto flex aspect-[176/250] w-16 flex-col gap-1 rounded-md border border-stone-200 bg-white p-1.5">
       <div className="h-2 rounded-[2px] bg-stone-200" />
       {id === 'botani' ? (
         <>

@@ -1,5 +1,5 @@
 /*
- * Template kartu tanaman A5 — 148 × 210 mm, portrait.
+ * Template kartu tanaman B5 — 176 × 250 mm, portrait.
  * Semua kelas memakai prefix `pc-` dan tidak bergantung pada Tailwind,
  * sehingga tampilan identik di preview, print, PDF, dan PNG.
  * Warna diambil dari CSS variable yang diturunkan di template-config.ts.
@@ -19,11 +19,11 @@
   --pc-ink: #18201b;
   --pc-muted: #5f6a63;
   --pc-paper: #fcfbf7;
-  --pc-pad: 9mm;
+  --pc-pad: 10.7mm;
 
   position: relative;
-  width: 148mm;
-  height: 210mm;
+  width: 176mm;
+  height: 250mm;
   overflow: hidden;
   padding: var(--pc-pad);
   background: var(--pc-paper);
@@ -35,16 +35,16 @@
   print-color-adjust: exact;
 
   display: grid;
-  column-gap: 6mm;
+  column-gap: 7.1mm;
 }
 
 /* Garis bingkai tipis sebagai panduan potong */
 .pc-card::before {
   content: '';
   position: absolute;
-  inset: 4.5mm;
-  border: 0.3mm solid var(--pc-line);
-  border-radius: 5mm;
+  inset: 5.4mm;
+  border: 0.4mm solid var(--pc-line);
+  border-radius: 5.9mm;
   pointer-events: none;
 }
 
@@ -54,26 +54,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5mm;
-  min-height: 15mm;
+  gap: 5.9mm;
+  min-height: 17.8mm;
 }
 .pc-logos {
   display: flex;
   align-items: center;
-  gap: 3.2mm;
+  gap: 3.8mm;
   flex-shrink: 0;
 }
 .pc-logo {
   display: block;
-  height: 14mm;
+  height: 16.6mm;
   width: auto;
-  max-width: 22mm;
+  max-width: 26.2mm;
   object-fit: contain;
 }
 .pc-logo-rule {
   display: block;
-  width: 0.3mm;
-  height: 10mm;
+  width: 0.4mm;
+  height: 11.9mm;
   background: var(--pc-line);
 }
 .pc-heading {
@@ -81,7 +81,7 @@
   min-width: 0;
 }
 .pc-title {
-  font-size: 9pt;
+  font-size: 10.7pt;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -89,8 +89,8 @@
   line-height: 1.2;
 }
 .pc-subtitle {
-  margin-top: 1.2mm;
-  font-size: 7.2pt;
+  margin-top: 1.4mm;
+  font-size: 8.6pt;
   font-weight: 500;
   color: var(--pc-muted);
 }
@@ -100,7 +100,7 @@
   grid-area: photo;
   position: relative;
   overflow: hidden;
-  border-radius: 4mm;
+  border-radius: 4.8mm;
   background: var(--pc-sage-soft);
   min-height: 0;
 }
@@ -117,14 +117,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2.5mm;
+  gap: 3mm;
   color: var(--pc-sage);
-  font-size: 9pt;
+  font-size: 10.7pt;
   font-weight: 600;
 }
 .pc-photo-empty svg {
-  width: 14mm;
-  height: 14mm;
+  width: 16.6mm;
+  height: 16.6mm;
 }
 
 /* ---------- Info tanaman ---------- */
@@ -137,8 +137,8 @@
 .pc-family {
   display: flex;
   align-items: center;
-  gap: 2mm;
-  font-size: 7.6pt;
+  gap: 2.4mm;
+  font-size: 9pt;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -147,38 +147,38 @@
 .pc-family::before {
   content: '';
   display: block;
-  width: 6mm;
-  height: 0.5mm;
-  border-radius: 1mm;
+  width: 7.1mm;
+  height: 0.6mm;
+  border-radius: 1.2mm;
   background: var(--pc-sage);
 }
 .pc-name {
-  margin-top: 2.4mm;
+  margin-top: 2.9mm;
   font-family: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   font-weight: 650;
-  font-size: 31pt;
+  font-size: 36.9pt;
   line-height: 1.02;
   letter-spacing: -0.015em;
   color: var(--pc-ink);
   overflow-wrap: anywhere;
 }
-.pc-name--md { font-size: 26pt; }
-.pc-name--sm { font-size: 21pt; }
-.pc-name--xs { font-size: 17pt; }
+.pc-name--md { font-size: 30.9pt; }
+.pc-name--sm { font-size: 25pt; }
+.pc-name--xs { font-size: 20.2pt; }
 
 .pc-latin {
-  margin-top: 2mm;
+  margin-top: 2.4mm;
   font-family: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   font-style: italic;
   font-weight: 450;
-  font-size: 14pt;
+  font-size: 16.6pt;
   line-height: 1.15;
   color: var(--pc-primary);
 }
 .pc-source {
   margin-top: auto;
-  padding-top: 3mm;
-  font-size: 7.4pt;
+  padding-top: 3.6mm;
+  font-size: 8.8pt;
   color: var(--pc-muted);
 }
 .pc-source span {
@@ -196,10 +196,10 @@
 .pc-qr-tile {
   width: 100%;
   aspect-ratio: 1;
-  padding: 2.6mm;
+  padding: 3.1mm;
   background: #fff;
-  border: 0.3mm solid var(--pc-line);
-  border-radius: 3mm;
+  border: 0.4mm solid var(--pc-line);
+  border-radius: 3.6mm;
 }
 .pc-qr-svg {
   display: block;
@@ -213,15 +213,15 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 3mm;
-  border: 0.4mm dashed var(--pc-sage);
-  border-radius: 2mm;
-  font-size: 7pt;
+  padding: 3.6mm;
+  border: 0.5mm dashed var(--pc-sage);
+  border-radius: 2.4mm;
+  font-size: 8.3pt;
   color: var(--pc-muted);
 }
 .pc-qr-caption {
-  margin-top: 1.8mm;
-  font-size: 7pt;
+  margin-top: 2.1mm;
+  font-size: 8.3pt;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -234,15 +234,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4mm;
-  height: 11mm;
-  padding: 0 5mm;
-  border-radius: 3mm;
+  gap: 4.8mm;
+  height: 13.1mm;
+  padding: 0 5.9mm;
+  border-radius: 3.6mm;
   background: var(--pc-primary);
   color: #fff;
 }
 .pc-footer-main {
-  font-size: 8.6pt;
+  font-size: 10.2pt;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -251,7 +251,7 @@
   text-overflow: ellipsis;
 }
 .pc-footer-extra {
-  font-size: 7.2pt;
+  font-size: 8.6pt;
   font-weight: 500;
   opacity: 0.85;
   text-align: right;
@@ -267,40 +267,40 @@
 /* QR besar di area atas (posisi foto sebelumnya) supaya mudah dipindai;
  * foto tanaman pindah ke kolom sempit di samping nama. */
 .pc--botani {
-  grid-template-columns: 1fr 40mm;
+  grid-template-columns: 1fr 47.6mm;
   grid-template-rows: auto 1fr auto auto;
   grid-template-areas:
     'header header'
     'qr     qr'
     'info   photo'
     'footer footer';
-  row-gap: 6mm;
+  row-gap: 7.1mm;
 }
 .pc--botani .pc-qr {
   justify-content: center;
 }
 .pc--botani .pc-qr-tile {
-  max-width: 85mm;
+  max-width: 101.1mm;
 }
 .pc--botani .pc-info {
-  padding-top: 1mm;
+  padding-top: 1.2mm;
 }
 
 /* ====================== Layout: Klasik ====================== */
 .pc--klasik {
-  grid-template-columns: 1fr 48mm;
-  grid-template-rows: auto 86mm 1fr auto;
+  grid-template-columns: 1fr 57.1mm;
+  grid-template-rows: auto 102.3mm 1fr auto;
   grid-template-areas:
     'header header'
     'photo  qr'
     'info   info'
     'footer footer';
-  row-gap: 6mm;
+  row-gap: 7.1mm;
 }
 .pc--klasik .pc-header {
   flex-direction: column;
   justify-content: center;
-  gap: 3.5mm;
+  gap: 4.2mm;
 }
 .pc--klasik .pc-heading {
   text-align: center;
@@ -315,23 +315,23 @@
 }
 .pc--klasik .pc-family {
   order: 3;
-  margin-top: 3mm;
+  margin-top: 3.6mm;
 }
 .pc--klasik .pc-family::before {
   display: none;
 }
 .pc--klasik .pc-name {
   margin-top: 0;
-  font-size: 36pt;
+  font-size: 42.8pt;
 }
-.pc--klasik .pc-name--md { font-size: 30pt; }
-.pc--klasik .pc-name--sm { font-size: 24pt; }
-.pc--klasik .pc-name--xs { font-size: 19pt; }
+.pc--klasik .pc-name--md { font-size: 35.7pt; }
+.pc--klasik .pc-name--sm { font-size: 28.5pt; }
+.pc--klasik .pc-name--xs { font-size: 22.6pt; }
 .pc--klasik .pc-latin {
-  font-size: 17pt;
+  font-size: 20.2pt;
 }
 .pc--klasik .pc-source {
   order: 4;
-  margin-top: 4mm;
+  margin-top: 4.8mm;
   padding-top: 0;
 }

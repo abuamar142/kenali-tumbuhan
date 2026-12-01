@@ -21,7 +21,7 @@ function nameSize(name: string) {
 }
 
 /**
- * Struktur HTML kartu A5 (148 × 210 mm). Murni presentasi: tidak ada state
+ * Struktur HTML kartu B5 (176 × 250 mm). Murni presentasi: tidak ada state
  * atau logika form. Styling ada di plant-card.css (prefix `pc-`).
  */
 export const PlantCardTemplate = forwardRef<HTMLDivElement, Props>(function PlantCardTemplate({ card, template }, ref) {

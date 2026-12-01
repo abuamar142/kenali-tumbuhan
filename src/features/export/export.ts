@@ -1,10 +1,10 @@
 import { CARD_MM } from '@/templates/template-config'
 import { setPngDpi } from './png-dpi'
 
-/** 148 × 210 mm pada 300 DPI */
+/** 176 × 250 mm pada 300 DPI */
 export const EXPORT_PX = {
-  width: Math.round((CARD_MM.width / 25.4) * 300), // 1748
-  height: Math.round((CARD_MM.height / 25.4) * 300), // 2480
+  width: Math.round((CARD_MM.width / 25.4) * 300), // 2079
+  height: Math.round((CARD_MM.height / 25.4) * 300), // 2953
 }
 
 let fontCss: Promise<string> | null = null
@@ -48,13 +48,13 @@ export async function exportPng(node: HTMLElement, filename: string) {
   download(await setPngDpi(blob, 300), `${filename}.png`)
 }
 
-/** Satu atau banyak kartu → satu PDF A5 portrait (satu kartu per halaman). */
+/** Satu atau banyak kartu → satu PDF B5 portrait (satu kartu per halaman). */
 export async function exportPdf(nodes: HTMLElement[], filename: string, onProgress?: (done: number, total: number) => void) {
   const { jsPDF } = await import('jspdf')
-  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5', compress: true })
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [CARD_MM.width, CARD_MM.height], compress: true })
   for (let i = 0; i < nodes.length; i++) {
     const canvas = await renderCard(nodes[i])
-    if (i > 0) pdf.addPage('a5', 'portrait')
+    if (i > 0) pdf.addPage([CARD_MM.width, CARD_MM.height], 'portrait')
     pdf.addImage(canvas, 'PNG', 0, 0, CARD_MM.width, CARD_MM.height, undefined, 'FAST')
     onProgress?.(i + 1, nodes.length)
   }

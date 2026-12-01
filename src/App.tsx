@@ -119,7 +119,7 @@ export default function App() {
     void withPrintCards(null, () => window.print())
   }
   const png = () => ensureValid() && run('Membuat PNG 300 DPI…', () => withPrintCards(null, () => exportPng(getPrintNodes()[0], slugify(draft.name))), 'PNG berhasil diunduh')
-  const pdf = () => ensureValid() && run('Membuat PDF A5…', () => withPrintCards(null, () => exportPdf(getPrintNodes(), slugify(draft.name))), 'PDF berhasil diunduh')
+  const pdf = () => ensureValid() && run('Membuat PDF B5…', () => withPrintCards(null, () => exportPdf(getPrintNodes(), slugify(draft.name))), 'PDF berhasil diunduh')
 
   const validCards = () => {
     const ok = store.cards.filter((c) => Object.keys(validateCard(c)).length === 0)
@@ -150,7 +150,7 @@ export default function App() {
           </div>
           <div className="hidden min-w-0 sm:block">
             <p className="text-sm font-bold leading-tight text-ink">Kartu Tanaman</p>
-            <p className="text-[11px] leading-tight text-stone-500">Generator kartu A5</p>
+            <p className="text-[11px] leading-tight text-stone-500">Generator kartu B5</p>
           </div>
         </div>
 
@@ -265,7 +265,7 @@ export default function App() {
               <Button icon={<Printer className="size-4" />} onClick={print} disabled={!!busy}>
                 Cetak
               </Button>
-              <Button icon={<FileDown className="size-4" />} onClick={pdf} loading={busy?.includes('PDF A5')} disabled={!!busy}>
+              <Button icon={<FileDown className="size-4" />} onClick={pdf} loading={busy?.includes('PDF B5')} disabled={!!busy}>
                 PDF
               </Button>
               <Button icon={<ImageDown className="size-4" />} onClick={png} loading={busy?.includes('PNG')} disabled={!!busy}>

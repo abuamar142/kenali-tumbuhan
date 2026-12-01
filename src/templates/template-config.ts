@@ -28,8 +28,8 @@ export const CARD_LAYOUTS: { id: CardLayout; label: string; hint: string }[] = [
 
 export const COLOR_PRESETS = ['#2f5d3a', '#1f4d3f', '#4a6b2f', '#3d5a4c', '#5b6e3a', '#28453c']
 
-/** Ukuran kartu A5 dalam milimeter. */
-export const CARD_MM = { width: 148, height: 210 } as const
+/** Ukuran kartu B5 ISO dalam milimeter (sama dengan kertas B5 yang umum di Indonesia). */
+export const CARD_MM = { width: 176, height: 250 } as const
 /** Lebar kartu dalam piksel CSS (96 dpi). */
 export const CARD_PX = { width: (CARD_MM.width / 25.4) * 96, height: (CARD_MM.height / 25.4) * 96 }
 
