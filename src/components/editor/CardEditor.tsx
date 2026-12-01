@@ -153,9 +153,9 @@ export function CardEditor({ card, onChange, showAllErrors }: Props) {
         </Field>
         {card.photo && (
           <div className="grid gap-4 sm:grid-cols-3">
-            <Slider label="Geser horizontal" value={card.photoX} onChange={(photoX) => onChange({ photoX })} />
-            <Slider label="Geser vertikal" value={card.photoY} onChange={(photoY) => onChange({ photoY })} />
-            <Slider label="Zoom" value={card.photoScale ?? 100} min={100} max={200} unit="%" onChange={(photoScale) => onChange({ photoScale })} />
+            <Slider id="f-photo-x" label="Geser horizontal" value={card.photoX} onChange={(photoX) => onChange({ photoX })} />
+            <Slider id="f-photo-y" label="Geser vertikal" value={card.photoY} onChange={(photoY) => onChange({ photoY })} />
+            <Slider id="f-photo-zoom" label="Zoom" value={card.photoScale ?? 100} min={100} max={200} unit="%" onChange={(photoScale) => onChange({ photoScale })} />
           </div>
         )}
       </Section>
@@ -163,13 +163,13 @@ export function CardEditor({ card, onChange, showAllErrors }: Props) {
   )
 }
 
-function Slider({ label, value, min = 0, max = 100, unit = '%', onChange }: { label: string; value: number; min?: number; max?: number; unit?: string; onChange: (v: number) => void }) {
+function Slider({ id, label, value, min = 0, max = 100, unit = '%', onChange }: { id: string; label: string; value: number; min?: number; max?: number; unit?: string; onChange: (v: number) => void }) {
   return (
-    <label className="block space-y-1.5">
+    <label htmlFor={id} className="block space-y-1.5">
       <span className="flex justify-between text-xs font-medium text-stone-600">
         {label} <span className="tabular-nums text-stone-400">{value}{unit}</span>
       </span>
-      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-forest-700" />
+      <input id={id} type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-forest-700" />
     </label>
   )
 }
