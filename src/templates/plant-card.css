@@ -1,0 +1,329 @@
+/*
+ * Template kartu tanaman A5 — 148 × 210 mm, portrait.
+ * Semua kelas memakai prefix `pc-` dan tidak bergantung pada Tailwind,
+ * sehingga tampilan identik di preview, print, PDF, dan PNG.
+ * Warna diambil dari CSS variable yang diturunkan di template-config.ts.
+ */
+
+.pc-card,
+.pc-card *,
+.pc-card *::before,
+.pc-card *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pc-card {
+  --pc-ink: #18201b;
+  --pc-muted: #5f6a63;
+  --pc-paper: #fcfbf7;
+  --pc-pad: 9mm;
+
+  position: relative;
+  width: 148mm;
+  height: 210mm;
+  overflow: hidden;
+  padding: var(--pc-pad);
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  display: grid;
+  column-gap: 6mm;
+}
+
+/* Garis bingkai tipis sebagai panduan potong */
+.pc-card::before {
+  content: '';
+  position: absolute;
+  inset: 4.5mm;
+  border: 0.3mm solid var(--pc-line);
+  border-radius: 5mm;
+  pointer-events: none;
+}
+
+/* ---------- Header ---------- */
+.pc-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5mm;
+  min-height: 15mm;
+}
+.pc-logos {
+  display: flex;
+  align-items: center;
+  gap: 3.2mm;
+  flex-shrink: 0;
+}
+.pc-logo {
+  display: block;
+  height: 14mm;
+  width: auto;
+  max-width: 22mm;
+  object-fit: contain;
+}
+.pc-logo-rule {
+  display: block;
+  width: 0.3mm;
+  height: 10mm;
+  background: var(--pc-line);
+}
+.pc-heading {
+  text-align: right;
+  min-width: 0;
+}
+.pc-title {
+  font-size: 9pt;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pc-primary);
+  line-height: 1.2;
+}
+.pc-subtitle {
+  margin-top: 1.2mm;
+  font-size: 7.2pt;
+  font-weight: 500;
+  color: var(--pc-muted);
+}
+
+/* ---------- Foto ---------- */
+.pc-photo {
+  grid-area: photo;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4mm;
+  background: var(--pc-sage-soft);
+  min-height: 0;
+}
+.pc-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pc-photo-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5mm;
+  color: var(--pc-sage);
+  font-size: 9pt;
+  font-weight: 600;
+}
+.pc-photo-empty svg {
+  width: 14mm;
+  height: 14mm;
+}
+
+/* ---------- Info tanaman ---------- */
+.pc-info {
+  grid-area: info;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pc-family {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 7.6pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pc-primary);
+}
+.pc-family::before {
+  content: '';
+  display: block;
+  width: 6mm;
+  height: 0.5mm;
+  border-radius: 1mm;
+  background: var(--pc-sage);
+}
+.pc-name {
+  margin-top: 2.4mm;
+  font-family: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  font-weight: 650;
+  font-size: 31pt;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: var(--pc-ink);
+  overflow-wrap: anywhere;
+}
+.pc-name--md { font-size: 26pt; }
+.pc-name--sm { font-size: 21pt; }
+.pc-name--xs { font-size: 17pt; }
+
+.pc-latin {
+  margin-top: 2mm;
+  font-family: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-weight: 450;
+  font-size: 14pt;
+  line-height: 1.15;
+  color: var(--pc-primary);
+}
+.pc-source {
+  margin-top: auto;
+  padding-top: 3mm;
+  font-size: 7.4pt;
+  color: var(--pc-muted);
+}
+.pc-source span {
+  font-weight: 700;
+  color: var(--pc-ink);
+}
+
+/* ---------- QR ---------- */
+.pc-qr {
+  grid-area: qr;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pc-qr-tile {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 2.6mm;
+  background: #fff;
+  border: 0.3mm solid var(--pc-line);
+  border-radius: 3mm;
+}
+.pc-qr-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pc-qr-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3mm;
+  border: 0.4mm dashed var(--pc-sage);
+  border-radius: 2mm;
+  font-size: 7pt;
+  color: var(--pc-muted);
+}
+.pc-qr-caption {
+  margin-top: 1.8mm;
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pc-primary);
+}
+
+/* ---------- Footer ---------- */
+.pc-footer {
+  grid-area: footer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4mm;
+  height: 11mm;
+  padding: 0 5mm;
+  border-radius: 3mm;
+  background: var(--pc-primary);
+  color: #fff;
+}
+.pc-footer-main {
+  font-size: 8.6pt;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pc-footer-extra {
+  font-size: 7.2pt;
+  font-weight: 500;
+  opacity: 0.85;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pc-footer-extra:only-child {
+  text-align: left;
+}
+
+/* ====================== Layout: Botani ====================== */
+.pc--botani {
+  grid-template-columns: 1fr 40mm;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    'header header'
+    'photo  photo'
+    'info   qr'
+    'footer footer';
+  row-gap: 6mm;
+}
+.pc--botani .pc-info {
+  padding-top: 1mm;
+}
+
+/* ====================== Layout: Klasik ====================== */
+.pc--klasik {
+  grid-template-columns: 1fr 48mm;
+  grid-template-rows: auto 86mm 1fr auto;
+  grid-template-areas:
+    'header header'
+    'photo  qr'
+    'info   info'
+    'footer footer';
+  row-gap: 6mm;
+}
+.pc--klasik .pc-header {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3.5mm;
+}
+.pc--klasik .pc-heading {
+  text-align: center;
+}
+.pc--klasik .pc-qr {
+  justify-content: center;
+}
+.pc--klasik .pc-info {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.pc--klasik .pc-family {
+  order: 3;
+  margin-top: 3mm;
+}
+.pc--klasik .pc-family::before {
+  display: none;
+}
+.pc--klasik .pc-name {
+  margin-top: 0;
+  font-size: 36pt;
+}
+.pc--klasik .pc-name--md { font-size: 30pt; }
+.pc--klasik .pc-name--sm { font-size: 24pt; }
+.pc--klasik .pc-name--xs { font-size: 19pt; }
+.pc--klasik .pc-latin {
+  font-size: 17pt;
+}
+.pc--klasik .pc-source {
+  order: 4;
+  margin-top: 4mm;
+  padding-top: 0;
+}

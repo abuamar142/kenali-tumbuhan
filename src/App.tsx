@@ -1,0 +1,285 @@
+import { useCallback, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { FileDown, ImageDown, Layers, Leaf, PencilLine, Plus, Printer, Save, SlidersHorizontal } from 'lucide-react'
+import { toast } from 'sonner'
+import type { PlantCard } from '@/types'
+import { Button } from '@/components/ui/Button'
+import { useConfirm } from '@/components/ui/ConfirmDialog'
+import { CardEditor } from '@/components/editor/CardEditor'
+import { TemplateEditor } from '@/components/editor/TemplateEditor'
+import { CardPreview } from '@/components/preview/CardPreview'
+import { PrintRoot, getPrintNodes } from '@/components/preview/PrintRoot'
+import { CardList } from '@/features/plant-management/CardList'
+import { usePlantStore } from '@/features/plant-management/store'
+import { downloadJson, exportPdf, exportPng } from '@/features/export/export'
+import { validateCard } from '@/lib/validation'
+import { slugify } from '@/lib/slug'
+
+type Tab = 'editor' | 'cards' | 'template'
+type View = 'edit' | 'preview'
+
+const TABS: { id: Tab; label: string; icon: typeof Leaf }[] = [
+  { id: 'editor', label: 'Editor', icon: PencilLine },
+  { id: 'cards', label: 'Kartu', icon: Layers },
+  { id: 'template', label: 'Template', icon: SlidersHorizontal },
+]
+
+async function waitForAssets() {
+  await document.fonts.ready
+  await Promise.all(
+    Array.from(document.querySelectorAll<HTMLImageElement>('.print-root img')).map((img) => img.decode().catch(() => {})),
+  )
+}
+
+export default function App() {
+  const store = usePlantStore()
+  const confirm = useConfirm()
+  const [tab, setTab] = useState<Tab>('editor')
+  const [view, setView] = useState<View>('edit')
+  const [showErrors, setShowErrors] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [printCards, setPrintCards] = useState<PlantCard[] | null>(null)
+  const { draft, template } = store
+
+  const ensureValid = useCallback(() => {
+    const errs = Object.values(validateCard(draft))
+    if (errs.length === 0) return true
+    setShowErrors(true)
+    setTab('editor')
+    setView('edit')
+    toast.error('Lengkapi data kartu terlebih dahulu', { description: errs.join(' ') })
+    return false
+  }, [draft])
+
+  const save = useCallback(() => {
+    if (!ensureValid()) return
+    const wasSaved = store.isSaved
+    store.saveDraft()
+    setShowErrors(false)
+    toast.success(wasSaved ? 'Perubahan disimpan' : 'Kartu tersimpan', { description: draft.name })
+  }, [ensureValid, store, draft.name])
+
+  const guardDirty = useCallback(async () => {
+    if (!store.isDirty) return true
+    return confirm({
+      title: 'Buang perubahan yang belum disimpan?',
+      message: `Perubahan pada “${draft.name || 'kartu ini'}” belum disimpan dan akan hilang.`,
+      confirmLabel: 'Buang perubahan',
+      danger: true,
+    })
+  }, [store.isDirty, confirm, draft.name])
+
+  const newCard = async () => {
+    if (!(await guardDirty())) return
+    store.newCard()
+    setShowErrors(false)
+    setTab('editor')
+    setView('edit')
+  }
+
+  // Ctrl/Cmd + S untuk simpan
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        save()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [save])
+
+  /** Render kartu tertentu ke PrintRoot, jalankan aksi, lalu kembalikan ke draft. */
+  const withPrintCards = async (cards: PlantCard[] | null, fn: () => Promise<void> | void) => {
+    flushSync(() => setPrintCards(cards))
+    try {
+      await waitForAssets()
+      await fn()
+    } finally {
+      setPrintCards(null)
+    }
+  }
+
+  const run = async (label: string, fn: () => Promise<void>, done: string) => {
+    setBusy(label)
+    const id = toast.loading(label)
+    try {
+      await fn()
+      toast.success(done, { id })
+    } catch (e) {
+      console.error(e)
+      toast.error('Export gagal', { id, description: (e as Error).message })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const print = () => {
+    if (!ensureValid()) return
+    void withPrintCards(null, () => window.print())
+  }
+  const png = () => ensureValid() && run('Membuat PNG 300 DPI…', () => withPrintCards(null, () => exportPng(getPrintNodes()[0], slugify(draft.name))), 'PNG berhasil diunduh')
+  const pdf = () => ensureValid() && run('Membuat PDF A5…', () => withPrintCards(null, () => exportPdf(getPrintNodes(), slugify(draft.name))), 'PDF berhasil diunduh')
+
+  const validCards = () => {
+    const ok = store.cards.filter((c) => Object.keys(validateCard(c)).length === 0)
+    if (ok.length < store.cards.length) toast.warning(`${store.cards.length - ok.length} kartu belum lengkap dan dilewati`)
+    return ok
+  }
+  const printAll = () => {
+    const ok = validCards()
+    if (ok.length) void withPrintCards(ok, () => window.print())
+  }
+  const pdfAll = () => {
+    const ok = validCards()
+    if (!ok.length) return
+    void run(`Membuat PDF ${ok.length} kartu…`, () => withPrintCards(ok, () => exportPdf(getPrintNodes(), 'kartu-tanaman-semua')), `PDF ${ok.length} kartu berhasil diunduh`)
+  }
+
+  if (!store.ready) {
+    return <div className="grid h-full place-items-center text-sm text-stone-500">Memuat…</div>
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Top bar */}
+      <header className="z-20 flex h-14 shrink-0 items-center gap-3 border-b border-stone-200 bg-white/90 px-3 backdrop-blur sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-forest-700 text-white">
+            <Leaf className="size-4" />
+          </div>
+          <div className="hidden min-w-0 sm:block">
+            <p className="text-sm font-bold leading-tight text-ink">Kartu Tanaman</p>
+            <p className="text-[11px] leading-tight text-stone-500">Generator kartu A5</p>
+          </div>
+        </div>
+
+        <div className="mx-auto hidden min-w-0 items-center gap-2 rounded-full bg-stone-100 px-3 py-1 text-xs md:flex">
+          <span className={`size-1.5 shrink-0 rounded-full ${store.isDirty ? 'bg-amber-500' : 'bg-forest-500'}`} />
+          <span className="truncate font-medium text-stone-700">{draft.name || 'Kartu baru'}</span>
+          <span className="shrink-0 text-stone-400">{store.isDirty ? 'Belum disimpan' : 'Tersimpan'}</span>
+        </div>
+
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="ghost" icon={<Plus className="size-4" />} onClick={newCard} className="max-sm:px-2.5">
+            <span className="max-sm:hidden">Baru</span>
+          </Button>
+          <Button variant="primary" icon={<Save className="size-4" />} onClick={save} title="Simpan (Ctrl+S)">
+            Simpan
+          </Button>
+        </div>
+      </header>
+
+      {/* Mobile switch */}
+      <div className="flex shrink-0 gap-1 border-b border-stone-200 bg-white p-1.5 lg:hidden">
+        {(['edit', 'preview'] as View[]).map((v) => (
+          <button key={v} type="button" onClick={() => setView(v)} className={`flex-1 rounded-lg py-2 text-sm font-semibold ${view === v ? 'bg-forest-50 text-forest-800' : 'text-stone-500'}`}>
+            {v === 'edit' ? 'Editor' : 'Pratinjau'}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(380px,460px)_1fr]">
+        {/* Panel kiri */}
+        <aside className={`min-h-0 flex-col border-r border-stone-200 bg-white lg:flex ${view === 'edit' ? 'flex' : 'hidden'}`}>
+          <nav className="flex shrink-0 gap-1 border-b border-stone-200 px-3 pt-2" role="tablist">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.id}
+                onClick={() => setTab(t.id)}
+                className={`relative flex items-center gap-1.5 px-3 pb-2.5 pt-1.5 text-sm font-semibold transition-colors ${tab === t.id ? 'text-forest-800' : 'text-stone-500 hover:text-ink'}`}
+              >
+                <t.icon className="size-4" />
+                {t.label}
+                {t.id === 'cards' && store.cards.length > 0 && <span className="rounded-full bg-stone-100 px-1.5 text-[11px] text-stone-600">{store.cards.length}</span>}
+                {tab === t.id && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-forest-700" />}
+              </button>
+            ))}
+          </nav>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+            {tab === 'editor' && <CardEditor key={draft.id} card={draft} onChange={store.updateDraft} showAllErrors={showErrors} />}
+            {tab === 'cards' && (
+              <CardList
+                cards={store.cards}
+                activeId={draft.id}
+                busy={!!busy}
+                onNew={newCard}
+                onOpen={async (id) => {
+                  if (id !== draft.id && !(await guardDirty())) return
+                  store.openCard(id)
+                  setShowErrors(false)
+                  setTab('editor')
+                }}
+                onDuplicate={async (id) => {
+                  if (!(await guardDirty())) return
+                  store.duplicateCard(id)
+                  setTab('editor')
+                  toast.success('Kartu diduplikasi', { description: 'Ubah data seperlunya lalu simpan.' })
+                }}
+                onDelete={async (c) => {
+                  const ok = await confirm({
+                    title: 'Hapus kartu ini?',
+                    message: (
+                      <>
+                        Kartu <b>{c.name || 'tanpa nama'}</b> akan dihapus permanen dari browser ini.
+                      </>
+                    ),
+                    confirmLabel: 'Hapus',
+                    danger: true,
+                  })
+                  if (!ok) return
+                  store.removeCard(c.id)
+                  toast.success('Kartu dihapus')
+                }}
+                onPrintAll={printAll}
+                onPdfAll={pdfAll}
+                onExportJson={() => {
+                  downloadJson(store.exportBackup(), `backup-kartu-tanaman-${new Date().toISOString().slice(0, 10)}.json`)
+                  toast.success('Backup JSON diunduh')
+                }}
+                onImportJson={async (f) => {
+                  try {
+                    const n = store.importBackup(JSON.parse(await f.text()))
+                    toast.success(`${n} kartu diimpor`)
+                  } catch (e) {
+                    toast.error('Impor gagal', { description: (e as Error).message })
+                  }
+                }}
+              />
+            )}
+            {tab === 'template' && <TemplateEditor template={template} onChange={store.setTemplate} onReset={store.resetTemplate} />}
+          </div>
+        </aside>
+
+        {/* Preview */}
+        <main className={`min-h-0 flex-col bg-[#ecebe5] lg:flex ${view === 'preview' ? 'flex' : 'hidden'}`}>
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-6">
+            <div>
+              <h2 className="text-sm font-bold text-ink">Pratinjau</h2>
+              <p className="text-xs text-stone-500">Hasil cetak, PDF, dan PNG identik dengan tampilan ini.</p>
+            </div>
+            <div className="flex gap-2">
+              <Button icon={<Printer className="size-4" />} onClick={print} disabled={!!busy}>
+                Cetak
+              </Button>
+              <Button icon={<FileDown className="size-4" />} onClick={pdf} loading={busy?.includes('PDF A5')} disabled={!!busy}>
+                PDF
+              </Button>
+              <Button icon={<ImageDown className="size-4" />} onClick={png} loading={busy?.includes('PNG')} disabled={!!busy}>
+                PNG
+              </Button>
+            </div>
+          </div>
+          <div className="min-h-[60vh] flex-1 p-6 pb-10 sm:p-10 sm:pb-12 lg:min-h-0">
+            <CardPreview card={draft} template={template} />
+          </div>
+        </main>
+      </div>
+
+      <PrintRoot cards={printCards ?? [draft]} template={template} />
+    </div>
+  )
+}
