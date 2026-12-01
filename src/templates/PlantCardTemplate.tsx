@@ -1,11 +1,11 @@
-import { forwardRef } from 'react'
+import { forwardRef, type CSSProperties } from 'react'
 import type { PlantCard, TemplateConfig } from '@/types'
 import { QrCode } from '@/features/qr-generator/QrCode'
 import { isValidUrl } from '@/lib/validation'
 import { templateVars } from './template-config'
 import './plant-card.css'
 
-export type CardContent = Pick<PlantCard, 'name' | 'latinName' | 'family' | 'source' | 'qrUrl' | 'photo' | 'photoX' | 'photoY'>
+export type CardContent = Pick<PlantCard, 'name' | 'latinName' | 'family' | 'source' | 'qrUrl' | 'photo' | 'photoX' | 'photoY' | 'photoScale'>
 
 interface Props {
   card: CardContent
@@ -30,9 +30,14 @@ export const PlantCardTemplate = forwardRef<HTMLDivElement, Props>(function Plan
   const family = card.family.trim()
   const source = card.source.trim()
   const qrOk = isValidUrl(card.qrUrl)
+  const classes = ['pc-card', `pc--${template.layout}`]
+  if (!template.frame) classes.push('pc--noframe')
+  if (template.cropMarks) classes.push('pc--crops')
+  if (template.inkSaver) classes.push('pc--ink-saver')
+  const photoScale = (card.photoScale || 100) / 100
 
   return (
-    <div ref={ref} className={`pc-card pc--${template.layout}`} style={templateVars(template)}>
+    <div ref={ref} className={classes.join(' ')} style={{ ...templateVars(template), '--pc-photo-scale': String(photoScale) } as CSSProperties}>
       <header className="pc-header">
         <div className="pc-logos">
           {template.logoLeft && <img className="pc-logo" src={template.logoLeft} alt="" />}
@@ -74,8 +79,15 @@ export const PlantCardTemplate = forwardRef<HTMLDivElement, Props>(function Plan
         <div className="pc-qr-tile">
           {qrOk ? <QrCode value={card.qrUrl.trim()} className="pc-qr-svg" color="#111a15" /> : <div className="pc-qr-empty">Masukkan URL untuk membuat QR</div>}
         </div>
-        <p className="pc-qr-caption">Pindai saya</p>
+        <p className="pc-qr-caption">{template.qrCaption}</p>
       </aside>
+
+      <div className="pc-marks" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
 
       <footer className="pc-footer">
         <span className="pc-footer-main">{template.footer}</span>

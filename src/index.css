@@ -43,10 +43,6 @@
 }
 
 @media print {
-  @page {
-    size: 176mm 250mm;
-    margin: 0;
-  }
   html,
   body {
     margin: 0 !important;

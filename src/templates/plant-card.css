@@ -19,11 +19,11 @@
   --pc-ink: #18201b;
   --pc-muted: #5f6a63;
   --pc-paper: #fcfbf7;
-  --pc-pad: 10.7mm;
+  --pc-pad: calc(10.7mm * var(--pc-k));
 
   position: relative;
-  width: 176mm;
-  height: 250mm;
+  width: var(--pc-w);
+  height: var(--pc-h);
   overflow: hidden;
   padding: var(--pc-pad);
   background: var(--pc-paper);
@@ -35,16 +35,16 @@
   print-color-adjust: exact;
 
   display: grid;
-  column-gap: 7.1mm;
+  column-gap: calc(7.1mm * var(--pc-k));
 }
 
 /* Garis bingkai tipis sebagai panduan potong */
 .pc-card::before {
   content: '';
   position: absolute;
-  inset: 5.4mm;
-  border: 0.4mm solid var(--pc-line);
-  border-radius: 5.9mm;
+  inset: calc(5.4mm * var(--pc-k));
+  border: calc(0.4mm * var(--pc-k)) solid var(--pc-line);
+  border-radius: calc(5.9mm * var(--pc-k));
   pointer-events: none;
 }
 
@@ -54,26 +54,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5.9mm;
-  min-height: 17.8mm;
+  gap: calc(5.9mm * var(--pc-k));
+  min-height: calc(17.8mm * var(--pc-k));
 }
 .pc-logos {
   display: flex;
   align-items: center;
-  gap: 3.8mm;
+  gap: calc(3.8mm * var(--pc-k));
   flex-shrink: 0;
 }
 .pc-logo {
   display: block;
-  height: 16.6mm;
+  height: calc(16.6mm * var(--pc-k));
   width: auto;
-  max-width: 26.2mm;
+  max-width: calc(26.2mm * var(--pc-k));
   object-fit: contain;
 }
 .pc-logo-rule {
   display: block;
-  width: 0.4mm;
-  height: 11.9mm;
+  width: calc(0.4mm * var(--pc-k));
+  height: calc(11.9mm * var(--pc-k));
   background: var(--pc-line);
 }
 .pc-heading {
@@ -81,7 +81,7 @@
   min-width: 0;
 }
 .pc-title {
-  font-size: 10.7pt;
+  font-size: calc(10.7pt * var(--pc-k));
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -89,8 +89,8 @@
   line-height: 1.2;
 }
 .pc-subtitle {
-  margin-top: 1.4mm;
-  font-size: 8.6pt;
+  margin-top: calc(1.4mm * var(--pc-k));
+  font-size: calc(8.6pt * var(--pc-k));
   font-weight: 500;
   color: var(--pc-muted);
 }
@@ -100,7 +100,7 @@
   grid-area: photo;
   position: relative;
   overflow: hidden;
-  border-radius: 4.8mm;
+  border-radius: calc(4.8mm * var(--pc-k));
   background: var(--pc-sage-soft);
   min-height: 0;
 }
@@ -109,6 +109,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(var(--pc-photo-scale, 1));
+  transform-origin: center;
 }
 .pc-photo-empty {
   position: absolute;
@@ -117,14 +119,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3mm;
+  gap: calc(3mm * var(--pc-k));
   color: var(--pc-sage);
-  font-size: 10.7pt;
+  font-size: calc(10.7pt * var(--pc-k));
   font-weight: 600;
 }
 .pc-photo-empty svg {
-  width: 16.6mm;
-  height: 16.6mm;
+  width: calc(16.6mm * var(--pc-k));
+  height: calc(16.6mm * var(--pc-k));
 }
 
 /* ---------- Info tanaman ---------- */
@@ -137,8 +139,8 @@
 .pc-family {
   display: flex;
   align-items: center;
-  gap: 2.4mm;
-  font-size: 9pt;
+  gap: calc(2.4mm * var(--pc-k));
+  font-size: calc(9pt * var(--pc-k));
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -147,38 +149,38 @@
 .pc-family::before {
   content: '';
   display: block;
-  width: 7.1mm;
-  height: 0.6mm;
-  border-radius: 1.2mm;
+  width: calc(7.1mm * var(--pc-k));
+  height: calc(0.6mm * var(--pc-k));
+  border-radius: calc(1.2mm * var(--pc-k));
   background: var(--pc-sage);
 }
 .pc-name {
-  margin-top: 2.9mm;
+  margin-top: calc(2.9mm * var(--pc-k));
   font-family: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   font-weight: 650;
-  font-size: 36.9pt;
+  font-size: calc(36.9pt * var(--pc-k));
   line-height: 1.02;
   letter-spacing: -0.015em;
   color: var(--pc-ink);
   overflow-wrap: anywhere;
 }
-.pc-name--md { font-size: 30.9pt; }
-.pc-name--sm { font-size: 25pt; }
-.pc-name--xs { font-size: 20.2pt; }
+.pc-name--md { font-size: calc(30.9pt * var(--pc-k)); }
+.pc-name--sm { font-size: calc(25pt * var(--pc-k)); }
+.pc-name--xs { font-size: calc(20.2pt * var(--pc-k)); }
 
 .pc-latin {
-  margin-top: 2.4mm;
+  margin-top: calc(2.4mm * var(--pc-k));
   font-family: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   font-style: italic;
   font-weight: 450;
-  font-size: 16.6pt;
+  font-size: calc(16.6pt * var(--pc-k));
   line-height: 1.15;
   color: var(--pc-primary);
 }
 .pc-source {
   margin-top: auto;
-  padding-top: 3.6mm;
-  font-size: 8.8pt;
+  padding-top: calc(3.6mm * var(--pc-k));
+  font-size: calc(8.8pt * var(--pc-k));
   color: var(--pc-muted);
 }
 .pc-source span {
@@ -196,10 +198,10 @@
 .pc-qr-tile {
   width: 100%;
   aspect-ratio: 1;
-  padding: 3.1mm;
+  padding: calc(3.1mm * var(--pc-k));
   background: #fff;
-  border: 0.4mm solid var(--pc-line);
-  border-radius: 3.6mm;
+  border: calc(0.4mm * var(--pc-k)) solid var(--pc-line);
+  border-radius: calc(3.6mm * var(--pc-k));
 }
 .pc-qr-svg {
   display: block;
@@ -213,15 +215,15 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 3.6mm;
-  border: 0.5mm dashed var(--pc-sage);
-  border-radius: 2.4mm;
-  font-size: 8.3pt;
+  padding: calc(3.6mm * var(--pc-k));
+  border: calc(0.5mm * var(--pc-k)) dashed var(--pc-sage);
+  border-radius: calc(2.4mm * var(--pc-k));
+  font-size: calc(8.3pt * var(--pc-k));
   color: var(--pc-muted);
 }
 .pc-qr-caption {
-  margin-top: 2.1mm;
-  font-size: 8.3pt;
+  margin-top: calc(2.1mm * var(--pc-k));
+  font-size: calc(8.3pt * var(--pc-k));
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -234,15 +236,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4.8mm;
-  height: 13.1mm;
-  padding: 0 5.9mm;
-  border-radius: 3.6mm;
+  gap: calc(4.8mm * var(--pc-k));
+  height: calc(13.1mm * var(--pc-k));
+  padding: 0 calc(5.9mm * var(--pc-k));
+  border-radius: calc(3.6mm * var(--pc-k));
   background: var(--pc-primary);
   color: #fff;
 }
 .pc-footer-main {
-  font-size: 10.2pt;
+  font-size: calc(10.2pt * var(--pc-k));
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -251,7 +253,7 @@
   text-overflow: ellipsis;
 }
 .pc-footer-extra {
-  font-size: 8.6pt;
+  font-size: calc(8.6pt * var(--pc-k));
   font-weight: 500;
   opacity: 0.85;
   text-align: right;
@@ -263,44 +265,108 @@
   text-align: left;
 }
 
+
+/* ---------- Opsi tampilan ---------- */
+/* Bingkai luar bisa dimatikan dari tab Template. */
+.pc--noframe::before {
+  display: none;
+}
+
+/* Tanda potong: hanya tampil saat dicetak, di tepi kertas. */
+.pc-marks {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pc-marks span {
+  position: absolute;
+  width: calc(6mm * var(--pc-k));
+  height: calc(6mm * var(--pc-k));
+  border: 0 solid var(--pc-ink);
+  opacity: 0.6;
+}
+.pc-marks span:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: calc(0.3mm * var(--pc-k));
+  border-left-width: calc(0.3mm * var(--pc-k));
+}
+.pc-marks span:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: calc(0.3mm * var(--pc-k));
+  border-right-width: calc(0.3mm * var(--pc-k));
+}
+.pc-marks span:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: calc(0.3mm * var(--pc-k));
+  border-left-width: calc(0.3mm * var(--pc-k));
+}
+.pc-marks span:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: calc(0.3mm * var(--pc-k));
+  border-right-width: calc(0.3mm * var(--pc-k));
+}
+@media print {
+  .pc--crops .pc-marks {
+    display: block;
+  }
+}
+
+/* Mode hemat tinta: buang blok warna besar. */
+.pc--ink-saver {
+  --pc-paper: #ffffff;
+}
+.pc--ink-saver .pc-photo {
+  background: #ffffff;
+}
+.pc--ink-saver .pc-footer {
+  background: #ffffff;
+  color: var(--pc-primary);
+  border: calc(0.4mm * var(--pc-k)) solid var(--pc-primary);
+}
+
 /* ====================== Layout: Botani ====================== */
 /* QR besar di area atas (posisi foto sebelumnya) supaya mudah dipindai;
  * foto tanaman pindah ke kolom sempit di samping nama. */
 .pc--botani {
-  grid-template-columns: 1fr 47.6mm;
+  grid-template-columns: 1fr calc(47.6mm * var(--pc-k));
   grid-template-rows: auto 1fr auto auto;
   grid-template-areas:
     'header header'
     'qr     qr'
     'info   photo'
     'footer footer';
-  row-gap: 7.1mm;
+  row-gap: calc(7.1mm * var(--pc-k));
 }
 .pc--botani .pc-qr {
   justify-content: center;
 }
 .pc--botani .pc-qr-tile {
-  max-width: 101.1mm;
+  max-width: calc(101.1mm * var(--pc-k) * var(--pc-qr));
 }
 .pc--botani .pc-info {
-  padding-top: 1.2mm;
+  padding-top: calc(1.2mm * var(--pc-k));
 }
 
 /* ====================== Layout: Klasik ====================== */
 .pc--klasik {
-  grid-template-columns: 1fr 57.1mm;
-  grid-template-rows: auto 102.3mm 1fr auto;
+  grid-template-columns: 1fr calc(57.1mm * var(--pc-k));
+  grid-template-rows: auto calc(102.3mm * var(--pc-k)) 1fr auto;
   grid-template-areas:
     'header header'
     'photo  qr'
     'info   info'
     'footer footer';
-  row-gap: 7.1mm;
+  row-gap: calc(7.1mm * var(--pc-k));
 }
 .pc--klasik .pc-header {
   flex-direction: column;
   justify-content: center;
-  gap: 4.2mm;
+  gap: calc(4.2mm * var(--pc-k));
 }
 .pc--klasik .pc-heading {
   text-align: center;
@@ -315,23 +381,23 @@
 }
 .pc--klasik .pc-family {
   order: 3;
-  margin-top: 3.6mm;
+  margin-top: calc(3.6mm * var(--pc-k));
 }
 .pc--klasik .pc-family::before {
   display: none;
 }
 .pc--klasik .pc-name {
   margin-top: 0;
-  font-size: 42.8pt;
+  font-size: calc(42.8pt * var(--pc-k));
 }
-.pc--klasik .pc-name--md { font-size: 35.7pt; }
-.pc--klasik .pc-name--sm { font-size: 28.5pt; }
-.pc--klasik .pc-name--xs { font-size: 22.6pt; }
+.pc--klasik .pc-name--md { font-size: calc(35.7pt * var(--pc-k)); }
+.pc--klasik .pc-name--sm { font-size: calc(28.5pt * var(--pc-k)); }
+.pc--klasik .pc-name--xs { font-size: calc(22.6pt * var(--pc-k)); }
 .pc--klasik .pc-latin {
-  font-size: 20.2pt;
+  font-size: calc(20.2pt * var(--pc-k));
 }
 .pc--klasik .pc-source {
   order: 4;
-  margin-top: 4.8mm;
+  margin-top: calc(4.8mm * var(--pc-k));
   padding-top: 0;
 }

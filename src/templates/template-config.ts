@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { CardLayout, TemplateConfig } from '@/types'
+import type { CardLayout, PaperSize, TemplateConfig } from '@/types'
 import { isHexColor, mix } from '@/lib/color'
 
 /**
@@ -18,6 +18,12 @@ export const DEFAULT_TEMPLATE: TemplateConfig = {
   primaryColor: '#2f5d3a',
   layout: 'botani',
   sourceLabel: 'Sumber',
+  paper: 'B5',
+  frame: true,
+  cropMarks: true,
+  qrScale: 100,
+  qrCaption: 'Pindai saya',
+  inkSaver: false,
 }
 
 /** Daftar variasi layout. Tambah entri baru + aturan CSS `.pc--<id>` untuk variasi baru. */
@@ -28,23 +34,53 @@ export const CARD_LAYOUTS: { id: CardLayout; label: string; hint: string }[] = [
 
 export const COLOR_PRESETS = ['#2f5d3a', '#1f4d3f', '#4a6b2f', '#3d5a4c', '#5b6e3a', '#28453c']
 
-/** Ukuran kartu B5 ISO dalam milimeter (sama dengan kertas B5 yang umum di Indonesia). */
-export const CARD_MM = { width: 176, height: 250 } as const
-/** Lebar kartu dalam piksel CSS (96 dpi). */
-export const CARD_PX = { width: (CARD_MM.width / 25.4) * 96, height: (CARD_MM.height / 25.4) * 96 }
+/** Ukuran kertas ISO dalam milimeter. Desain dasar (font, jarak, QR) memakai B5. */
+export const PAPER_MM: Record<PaperSize, { width: number; height: number }> = {
+  A5: { width: 148, height: 210 },
+  B5: { width: 176, height: 250 },
+  A4: { width: 210, height: 297 },
+}
 
-/** Turunkan palet warna kartu dari satu warna utama. */
+export const PAPER_LABELS: { id: PaperSize; hint: string }[] = [
+  { id: 'A5', hint: '148 × 210 mm' },
+  { id: 'B5', hint: '176 × 250 mm' },
+  { id: 'A4', hint: '210 × 297 mm' },
+]
+
+/** Ukuran kertas dalam milimeter (fallback B5 untuk template lama). */
+export function paperMm(paper?: PaperSize | null) {
+  return PAPER_MM[paper ?? 'B5'] ?? PAPER_MM.B5
+}
+
+/** Ukuran kartu dalam piksel CSS (96 dpi). */
+export function cardPx(paper?: PaperSize | null) {
+  const mm = paperMm(paper)
+  return { width: (mm.width / 25.4) * 96, height: (mm.height / 25.4) * 96 }
+}
+
+/** Skala desain relatif terhadap B5 (semua ukuran CSS memakai faktor ini). */
+export function paperScale(paper?: PaperSize | null) {
+  return paperMm(paper).width / PAPER_MM.B5.width
+}
+
+/** Turunkan palet warna dan ukuran kartu dari template. */
 export function templateVars(t: TemplateConfig): CSSProperties {
   const primary = isHexColor(t.primaryColor) ? t.primaryColor : DEFAULT_TEMPLATE.primaryColor
+  const mm = paperMm(t.paper)
   return {
     '--pc-primary': primary,
     '--pc-primary-deep': mix(primary, '#0f1512', 0.35),
     '--pc-sage': mix(primary, '#ffffff', 0.55),
     '--pc-sage-soft': mix(primary, '#fbfaf5', 0.9),
     '--pc-line': mix(primary, '#fbfaf5', 0.72),
+    '--pc-w': `${mm.width}mm`,
+    '--pc-h': `${mm.height}mm`,
+    '--pc-k': String(paperScale(t.paper)),
+    '--pc-qr': String(Math.min(120, Math.max(70, t.qrScale || 100)) / 100),
   } as CSSProperties
 }
 
 export function mergeTemplate(saved?: Partial<TemplateConfig> | null): TemplateConfig {
-  return { ...DEFAULT_TEMPLATE, ...(saved ?? {}) }
+  const merged = { ...DEFAULT_TEMPLATE, ...(saved ?? {}) }
+  return { ...merged, qrScale: Math.min(120, Math.max(70, Number(merged.qrScale) || 100)) }
 }

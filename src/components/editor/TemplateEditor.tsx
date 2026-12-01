@@ -6,8 +6,8 @@ import { Field, Section, TextInput } from '@/components/ui/Field'
 import { Button } from '@/components/ui/Button'
 import { useConfirm } from '@/components/ui/ConfirmDialog'
 import { ACCEPT_ATTR, readImage } from '@/lib/image'
-import { isHexColor } from '@/lib/color'
-import { CARD_LAYOUTS, COLOR_PRESETS, DEFAULT_TEMPLATE } from '@/templates/template-config'
+import { contrastRatio, isHexColor } from '@/lib/color'
+import { CARD_LAYOUTS, COLOR_PRESETS, DEFAULT_TEMPLATE, PAPER_LABELS, PAPER_MM } from '@/templates/template-config'
 
 interface Props {
   template: TemplateConfig
@@ -17,6 +17,8 @@ interface Props {
 
 export function TemplateEditor({ template, onChange, onReset }: Props) {
   const confirm = useConfirm()
+  const primary = isHexColor(template.primaryColor) ? template.primaryColor : DEFAULT_TEMPLATE.primaryColor
+  const contrast = contrastRatio(primary, '#ffffff')
 
   return (
     <div className="space-y-8">
@@ -37,6 +39,9 @@ export function TemplateEditor({ template, onChange, onReset }: Props) {
         </Field>
         <Field label="Subjudul" htmlFor="t-sub">
           <TextInput id="t-sub" value={template.subtitle} onChange={(e) => onChange({ subtitle: e.target.value })} maxLength={60} />
+        </Field>
+        <Field label="Teks bawah QR" htmlFor="t-qr-caption" hint="Tampil tepat di bawah kode QR.">
+          <TextInput id="t-qr-caption" value={template.qrCaption} onChange={(e) => onChange({ qrCaption: e.target.value })} maxLength={30} />
         </Field>
         <Field label="Footer / nama kegiatan" required htmlFor="t-footer">
           <TextInput id="t-footer" value={template.footer} onChange={(e) => onChange({ footer: e.target.value })} maxLength={50} />
@@ -73,6 +78,11 @@ export function TemplateEditor({ template, onChange, onReset }: Props) {
             />
           </label>
         </div>
+        <p className={`text-xs ${contrast < 4.5 ? 'font-medium text-amber-700' : 'text-stone-500'}`}>
+          {contrast < 4.5
+            ? `Kontras teks putih di footer hanya ${contrast.toFixed(1)}:1 (minimal 4.5:1) — pilih warna yang lebih gelap.`
+            : `Kontras teks footer ${contrast.toFixed(1)}:1 — aman untuk dicetak.`}
+        </p>
       </Section>
 
       <Section title="Layout kartu">
@@ -84,11 +94,71 @@ export function TemplateEditor({ template, onChange, onReset }: Props) {
               onClick={() => onChange({ layout: l.id })}
               className={`rounded-xl border p-3 text-left transition ${template.layout === l.id ? 'border-forest-600 bg-forest-50 ring-1 ring-forest-600' : 'border-stone-300/80 bg-white hover:border-stone-400'}`}
             >
-              <LayoutThumb id={l.id} />
+              <LayoutThumb id={l.id} paper={template.paper} />
               <p className="mt-2.5 text-sm font-semibold text-ink">{l.label}</p>
               <p className="text-xs text-stone-500">{l.hint}</p>
             </button>
           ))}
+        </div>
+      </Section>
+
+      <Section title="QR code" description="Diatur terpisah agar nama tanaman tetap lega.">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <label htmlFor="t-qr-size" className="text-[13px] font-semibold text-stone-700">
+              Ukuran QR
+            </label>
+            <span className="tabular-nums text-xs text-stone-400">{template.qrScale}%</span>
+          </div>
+          <input
+            id="t-qr-size"
+            type="range"
+            min={70}
+            max={120}
+            step={5}
+            value={template.qrScale}
+            onChange={(e) => onChange({ qrScale: Number(e.target.value) })}
+            className="w-full accent-forest-700"
+          />
+        </div>
+      </Section>
+
+      <Section title="Kertas & opsi tampilan" description="Samakan pilihan kertas dengan kertas di dialog cetak.">
+        <div className="grid grid-cols-3 gap-2">
+          {PAPER_LABELS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onChange({ paper: p.id })}
+              aria-pressed={template.paper === p.id}
+              className={`rounded-xl border p-2.5 text-left transition ${
+                template.paper === p.id ? 'border-forest-600 bg-forest-50 ring-1 ring-forest-600' : 'border-stone-300/80 bg-white hover:border-stone-400'
+              }`}
+            >
+              <p className="text-sm font-bold text-ink">{p.id}</p>
+              <p className="text-[11px] text-stone-500">{p.hint}</p>
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Toggle
+            label="Bingkai luar"
+            hint="Garis tipis di tepi kartu."
+            checked={template.frame}
+            onChange={(frame) => onChange({ frame })}
+          />
+          <Toggle
+            label="Tanda potong"
+            hint="Sudut siku saat dicetak; tidak tampil di layar."
+            checked={template.cropMarks}
+            onChange={(cropMarks) => onChange({ cropMarks })}
+          />
+          <Toggle
+            label="Hemat tinta"
+            hint="Footer dan latar foto tanpa blok warna."
+            checked={template.inkSaver}
+            onChange={(inkSaver) => onChange({ inkSaver })}
+          />
         </div>
       </Section>
 
@@ -97,7 +167,7 @@ export function TemplateEditor({ template, onChange, onReset }: Props) {
           variant="ghost"
           icon={<RotateCcw className="size-4" />}
           onClick={async () => {
-            if (await confirm({ title: 'Kembalikan template default?', message: 'Logo, teks, warna, dan layout akan dikembalikan ke pengaturan awal. Data kartu tidak terpengaruh.', confirmLabel: 'Kembalikan' })) {
+            if (await confirm({ title: 'Kembalikan template default?', message: 'Logo, teks, warna, layout, kertas, dan opsi tampilan akan dikembalikan ke pengaturan awal. Data kartu tidak terpengaruh.', confirmLabel: 'Kembalikan' })) {
               onReset()
               toast.success('Template dikembalikan ke default')
             }
@@ -110,10 +180,11 @@ export function TemplateEditor({ template, onChange, onReset }: Props) {
   )
 }
 
-function LayoutThumb({ id }: { id: string }) {
+function LayoutThumb({ id, paper }: { id: string; paper: TemplateConfig['paper'] }) {
   const block = 'rounded-[3px] bg-forest-200'
+  const mm = PAPER_MM[paper]
   return (
-    <div className="mx-auto flex aspect-[176/250] w-16 flex-col gap-1 rounded-md border border-stone-200 bg-white p-1.5">
+    <div className="mx-auto flex w-16 flex-col gap-1 rounded-md border border-stone-200 bg-white p-1.5" style={{ aspectRatio: `${mm.width} / ${mm.height}` }}>
       <div className="h-2 rounded-[2px] bg-stone-200" />
       {id === 'botani' ? (
         <>
@@ -140,6 +211,18 @@ function LayoutThumb({ id }: { id: string }) {
       )}
       <div className="h-1.5 rounded-[2px] bg-forest-600" />
     </div>
+  )
+}
+
+function Toggle({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-stone-300/80 bg-white p-3">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-forest-700" />
+      <span>
+        <span className="block text-sm font-semibold text-ink">{label}</span>
+        <span className="text-xs text-stone-500">{hint}</span>
+      </span>
+    </label>
   )
 }
 

@@ -6,10 +6,10 @@ import { DEFAULT_TEMPLATE, mergeTemplate } from '@/templates/template-config'
 
 export function emptyCard(): PlantCard {
   const now = Date.now()
-  return { id: uid(), name: '', latinName: '', family: '', source: '', qrUrl: '', photo: '', photoX: 50, photoY: 50, createdAt: now, updatedAt: now }
+  return { id: uid(), name: '', latinName: '', family: '', source: '', qrUrl: '', photo: '', photoX: 50, photoY: 50, photoScale: 100, createdAt: now, updatedAt: now }
 }
 
-const CONTENT_KEYS = ['name', 'latinName', 'family', 'source', 'qrUrl', 'photo', 'photoX', 'photoY'] as const
+const CONTENT_KEYS = ['name', 'latinName', 'family', 'source', 'qrUrl', 'photo', 'photoX', 'photoY', 'photoScale'] as const
 
 function sameContent(a: PlantCard, b: PlantCard) {
   return CONTENT_KEYS.every((k) => a[k] === b[k])
@@ -40,7 +40,8 @@ export function usePlantStore() {
   useEffect(() => {
     Promise.all([storage.loadCards(), storage.loadDraft(), storage.loadTemplate()])
       .then(([c, d, t]) => {
-        setCards(c)
+        // Kartu lama belum punya photoScale; beri default 100 saat dimuat.
+        setCards(c.map((card) => ({ ...emptyCard(), ...card })))
         if (d) setDraftState({ ...emptyCard(), ...d })
         setTemplateState(mergeTemplate(t))
       })
