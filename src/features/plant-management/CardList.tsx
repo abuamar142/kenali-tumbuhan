@@ -13,6 +13,8 @@ interface Props {
   onDelete: (card: PlantCard) => void
   onPrintAll: () => void
   onPdfAll: () => void
+  onPrintSelected: (ids: string[]) => void
+  onPdfSelected: (ids: string[]) => void
   onExportJson: () => void
   onImportJson: (file: File) => void
 }
@@ -21,7 +23,16 @@ const fmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', h
 
 export function CardList(p: Props) {
   const [q, setQ] = useState('')
+  const [sel, setSel] = useState<Set<string>>(new Set())
   const file = useRef<HTMLInputElement>(null)
+  const selectedIds = p.cards.filter((c) => sel.has(c.id)).map((c) => c.id)
+  const toggleSel = (id: string) =>
+    setSel((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
     return s ? p.cards.filter((c) => `${c.name} ${c.latinName} ${c.family}`.toLowerCase().includes(s)) : p.cards
@@ -73,6 +84,15 @@ export function CardList(p: Props) {
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), p.onOpen(c.id))}
                     className={`group flex items-center gap-3 rounded-xl border p-2 transition ${active ? 'border-forest-300 bg-forest-50' : 'border-transparent bg-white hover:border-stone-200'}`}
                   >
+                    <label className="flex shrink-0 items-center pl-0.5" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={sel.has(c.id)}
+                        onChange={() => toggleSel(c.id)}
+                        aria-label={`Pilih ${c.name || 'tanpa nama'}`}
+                        className="size-4 accent-forest-700"
+                      />
+                    </label>
                     <div className="h-14 w-11 shrink-0 overflow-hidden rounded-md bg-forest-100">
                       {c.photo && <img src={c.photo} alt="" className="size-full object-cover" style={{ objectPosition: `${c.photoX}% ${c.photoY}%` }} />}
                     </div>
@@ -97,7 +117,17 @@ export function CardList(p: Props) {
           </ul>
 
           <div className="space-y-2 border-t border-stone-200 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">Semua kartu</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">Cetak &amp; PDF</p>
+            {selectedIds.length > 0 && (
+              <div className="grid grid-cols-2 gap-2">
+                <Button size="sm" variant="primary" icon={<Printer className="size-4" />} onClick={() => p.onPrintSelected(selectedIds)} disabled={p.busy}>
+                  Cetak terpilih ({selectedIds.length})
+                </Button>
+                <Button size="sm" variant="primary" icon={<FileDown className="size-4" />} onClick={() => p.onPdfSelected(selectedIds)} disabled={p.busy}>
+                  PDF terpilih ({selectedIds.length})
+                </Button>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <Button size="sm" icon={<Printer className="size-4" />} onClick={p.onPrintAll} disabled={p.busy}>
                 Cetak semua

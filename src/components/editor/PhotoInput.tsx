@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ImagePlus, RefreshCw, Trash2 } from 'lucide-react'
+import { Camera, ImagePlus, RefreshCw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ACCEPT_ATTR, readImage } from '@/lib/image'
 
@@ -11,6 +11,7 @@ interface Props {
 
 export function PhotoInput({ value, onChange, invalid }: Props) {
   const input = useRef<HTMLInputElement>(null)
+  const camera = useRef<HTMLInputElement>(null)
   const [drag, setDrag] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -24,6 +25,7 @@ export function PhotoInput({ value, onChange, invalid }: Props) {
     } finally {
       setBusy(false)
       if (input.current) input.current.value = ''
+      if (camera.current) camera.current.value = ''
     }
   }
 
@@ -41,6 +43,8 @@ export function PhotoInput({ value, onChange, invalid }: Props) {
       }}
     >
       <input ref={input} type="file" accept={ACCEPT_ATTR} className="sr-only" onChange={(e) => void handle(e.target.files?.[0])} id="photo-input" />
+      {/* Di HP membuka kamera langsung; di desktop menjadi pemilih file biasa. */}
+      <input ref={camera} type="file" accept={ACCEPT_ATTR} capture="environment" className="sr-only" onChange={(e) => void handle(e.target.files?.[0])} id="photo-camera" />
       {value ? (
         <div className={`flex items-center gap-3 rounded-xl border bg-white p-2.5 ${drag ? 'border-forest-500 ring-3 ring-forest-100' : 'border-stone-300/80'}`}>
           <img src={value} alt="Foto tanaman" className="h-16 w-20 shrink-0 rounded-lg object-cover" />
@@ -66,6 +70,13 @@ export function PhotoInput({ value, onChange, invalid }: Props) {
           <span className="text-xs text-stone-500">Klik atau seret file · JPG, PNG, WebP</span>
         </label>
       )}
+      <button
+        type="button"
+        onClick={() => camera.current?.click()}
+        className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-forest-700 hover:bg-forest-50"
+      >
+        <Camera className="size-3.5" /> Ambil dari kamera
+      </button>
     </div>
   )
 }

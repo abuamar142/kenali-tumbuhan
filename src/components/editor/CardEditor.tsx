@@ -76,7 +76,7 @@ export function CardEditor({ card, onChange, showAllErrors }: Props) {
             fetchBrinPhoto(p.image)
               .then((photo) => {
                 if (req !== photoReq.current) return
-                onChange({ photo, photoX: 50, photoY: 50 })
+                onChange({ photo, photoX: 50, photoY: 50, photoScale: 100 })
                 setTouched((t) => ({ ...t, photo: true }))
                 toast.success('Foto dari Kebun Raya BRIN ditambahkan', { id: toastId })
               })
@@ -146,15 +146,16 @@ export function CardEditor({ card, onChange, showAllErrors }: Props) {
             value={card.photo}
             invalid={!!err('photo')}
             onChange={(photo) => {
-              onChange({ photo, photoX: 50, photoY: 50 })
+              onChange({ photo, photoX: 50, photoY: 50, photoScale: 100 })
               touch('photo')
             }}
           />
         </Field>
         {card.photo && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <Slider label="Geser horizontal" value={card.photoX} onChange={(photoX) => onChange({ photoX })} />
             <Slider label="Geser vertikal" value={card.photoY} onChange={(photoY) => onChange({ photoY })} />
+            <Slider label="Zoom" value={card.photoScale ?? 100} min={100} max={200} unit="%" onChange={(photoScale) => onChange({ photoScale })} />
           </div>
         )}
       </Section>
@@ -162,13 +163,13 @@ export function CardEditor({ card, onChange, showAllErrors }: Props) {
   )
 }
 
-function Slider({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+function Slider({ label, value, min = 0, max = 100, unit = '%', onChange }: { label: string; value: number; min?: number; max?: number; unit?: string; onChange: (v: number) => void }) {
   return (
     <label className="block space-y-1.5">
       <span className="flex justify-between text-xs font-medium text-stone-600">
-        {label} <span className="tabular-nums text-stone-400">{value}%</span>
+        {label} <span className="tabular-nums text-stone-400">{value}{unit}</span>
       </span>
-      <input type="range" min={0} max={100} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-forest-700" />
+      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-forest-700" />
     </label>
   )
 }

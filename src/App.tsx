@@ -118,8 +118,9 @@ export default function App() {
     if (!ensureValid()) return
     void withPrintCards(null, () => window.print())
   }
-  const png = () => ensureValid() && run('Membuat PNG 300 DPI…', () => withPrintCards(null, () => exportPng(getPrintNodes()[0], slugify(draft.name))), 'PNG berhasil diunduh')
-  const pdf = () => ensureValid() && run('Membuat PDF B5…', () => withPrintCards(null, () => exportPdf(getPrintNodes(), slugify(draft.name))), 'PDF berhasil diunduh')
+  const paper = store.template.paper
+  const png = () => ensureValid() && run('Membuat PNG 300 DPI…', () => withPrintCards(null, () => exportPng(getPrintNodes()[0], slugify(draft.name), paper)), 'PNG berhasil diunduh')
+  const pdf = () => ensureValid() && run(`Membuat PDF ${paper}…`, () => withPrintCards(null, () => exportPdf(getPrintNodes(), slugify(draft.name), paper)), 'PDF berhasil diunduh')
 
   const validCards = () => {
     const ok = store.cards.filter((c) => Object.keys(validateCard(c)).length === 0)
@@ -133,7 +134,25 @@ export default function App() {
   const pdfAll = () => {
     const ok = validCards()
     if (!ok.length) return
-    void run(`Membuat PDF ${ok.length} kartu…`, () => withPrintCards(ok, () => exportPdf(getPrintNodes(), 'kartu-tanaman-semua')), `PDF ${ok.length} kartu berhasil diunduh`)
+    void run(`Membuat PDF ${ok.length} kartu…`, () => withPrintCards(ok, () => exportPdf(getPrintNodes(), 'kartu-tanaman-semua', paper)), `PDF ${ok.length} kartu berhasil diunduh`)
+  }
+
+  /** Kartu terpilih dari daftar; kartu tidak lengkap dilewati dengan peringatan. */
+  const pickCards = (ids: string[]) => {
+    const chosen = new Set(ids)
+    const selected = store.cards.filter((c) => chosen.has(c.id))
+    const ok = selected.filter((c) => Object.keys(validateCard(c)).length === 0)
+    if (ok.length < selected.length) toast.warning(`${selected.length - ok.length} kartu belum lengkap dan dilewati`)
+    return ok
+  }
+  const printSelected = (ids: string[]) => {
+    const ok = pickCards(ids)
+    if (ok.length) void withPrintCards(ok, () => window.print())
+  }
+  const pdfSelected = (ids: string[]) => {
+    const ok = pickCards(ids)
+    if (!ok.length) return
+    void run(`Membuat PDF ${ok.length} kartu…`, () => withPrintCards(ok, () => exportPdf(getPrintNodes(), 'kartu-tanaman-terpilih', paper)), `PDF ${ok.length} kartu berhasil diunduh`)
   }
 
   if (!store.ready) {
@@ -150,7 +169,7 @@ export default function App() {
           </div>
           <div className="hidden min-w-0 sm:block">
             <p className="text-sm font-bold leading-tight text-ink">Kartu Tanaman</p>
-            <p className="text-[11px] leading-tight text-stone-500">Generator kartu B5</p>
+            <p className="text-[11px] leading-tight text-stone-500">Generator kartu {paper}</p>
           </div>
         </div>
 
@@ -236,6 +255,8 @@ export default function App() {
                 }}
                 onPrintAll={printAll}
                 onPdfAll={pdfAll}
+                onPrintSelected={printSelected}
+                onPdfSelected={pdfSelected}
                 onExportJson={() => {
                   downloadJson(store.exportBackup(), `backup-kartu-tanaman-${new Date().toISOString().slice(0, 10)}.json`)
                   toast.success('Backup JSON diunduh')
@@ -265,7 +286,7 @@ export default function App() {
               <Button icon={<Printer className="size-4" />} onClick={print} disabled={!!busy}>
                 Cetak
               </Button>
-              <Button icon={<FileDown className="size-4" />} onClick={pdf} loading={busy?.includes('PDF B5')} disabled={!!busy}>
+              <Button icon={<FileDown className="size-4" />} onClick={pdf} loading={busy?.includes('PDF ')} disabled={!!busy}>
                 PDF
               </Button>
               <Button icon={<ImageDown className="size-4" />} onClick={png} loading={busy?.includes('PNG')} disabled={!!busy}>
