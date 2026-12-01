@@ -1,0 +1,22 @@
+name: CI (manual)
+
+# Deploy prod TIDAK lewat Actions: GitHub Actions akun terkunci billing sejak
+# 2026-11-16, jadi semua trigger push dimatikan. Deploy prod dilakukan
+# pull-deploy.timer di VPS (push ke main → deploy ≤5 menit).
+# Workflow ini adalah gate manual: workflow_dispatch → typecheck + build.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run build
