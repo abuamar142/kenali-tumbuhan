@@ -3,6 +3,8 @@
  * Memakai indeks Algolia publik (search-only key) yang juga dipakai oleh
  * halaman https://kebunraya.id/plants. Hanya membaca data.
  */
+import { readImage } from '@/lib/image'
+
 const APP_ID = '6N5376MNYT'
 const SEARCH_KEY = '0cd4416d82aa41e81ec3c8d2ed6c4dbb'
 const INDEX = 'prod_plants'
@@ -78,4 +80,19 @@ export async function searchBrinPlants(query: string, signal?: AbortSignal): Pro
         image: h.images?.[0]?.url,
       }
     })
+}
+
+/**
+ * Unduh foto BRIN lalu kompres jadi data URL. Host aslinya
+ * (storage.googleapis.com) tidak mengirim header CORS, sehingga fetch/export
+ * langsung ke sana gagal; nginx mem-proxy bucket Kebun Raya same-origin
+ * lewat `/brin-img/…` (lihat deploy/nginx/kartu-tanaman.conf).
+ */
+export async function fetchBrinPhoto(url: string): Promise<string> {
+  const { pathname, search } = new URL(url)
+  const res = await fetch(`/brin-img${pathname}${search}`)
+  if (!res.ok) throw new Error(`Foto gagal diunduh (${res.status}).`)
+  const blob = await res.blob()
+  const ext = blob.type.split('/')[1] || 'jpg'
+  return readImage(new File([blob], `brin.${ext}`, { type: blob.type }), { maxSize: 2200, kind: 'photo' })
 }

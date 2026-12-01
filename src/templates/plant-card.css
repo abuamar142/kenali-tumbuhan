@@ -264,15 +264,23 @@
 }
 
 /* ====================== Layout: Botani ====================== */
+/* QR besar di area atas (posisi foto sebelumnya) supaya mudah dipindai;
+ * foto tanaman pindah ke kolom sempit di samping nama. */
 .pc--botani {
   grid-template-columns: 1fr 40mm;
   grid-template-rows: auto 1fr auto auto;
   grid-template-areas:
     'header header'
-    'photo  photo'
-    'info   qr'
+    'qr     qr'
+    'info   photo'
     'footer footer';
   row-gap: 6mm;
+}
+.pc--botani .pc-qr {
+  justify-content: center;
+}
+.pc--botani .pc-qr-tile {
+  max-width: 85mm;
 }
 .pc--botani .pc-info {
   padding-top: 1mm;

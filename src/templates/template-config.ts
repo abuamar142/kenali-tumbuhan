@@ -22,7 +22,7 @@ export const DEFAULT_TEMPLATE: TemplateConfig = {
 
 /** Daftar variasi layout. Tambah entri baru + aturan CSS `.pc--<id>` untuk variasi baru. */
 export const CARD_LAYOUTS: { id: CardLayout; label: string; hint: string }[] = [
-  { id: 'botani', label: 'Botani', hint: 'Foto besar, QR di samping nama' },
+  { id: 'botani', label: 'Botani', hint: 'QR besar di atas, foto di samping nama' },
   { id: 'klasik', label: 'Klasik', hint: 'Foto dan QR berdampingan' },
 ]
 
