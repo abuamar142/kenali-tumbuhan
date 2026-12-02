@@ -1,8 +1,9 @@
-import { forwardRef, type CSSProperties } from 'react'
+import { forwardRef } from 'react'
 import type { PlantCard, TemplateConfig } from '@/types'
 import { QrCode } from '@/features/qr-generator/QrCode'
 import { isValidUrl } from '@/lib/validation'
 import { templateVars } from './template-config'
+import { photoTransform, safePhotoPoint } from '@/lib/photo'
 import './plant-card.css'
 
 export type CardContent = Pick<PlantCard, 'name' | 'latinName' | 'family' | 'source' | 'qrUrl' | 'photo' | 'photoX' | 'photoY' | 'photoScale'>
@@ -34,23 +35,8 @@ export const PlantCardTemplate = forwardRef<HTMLDivElement, Props>(function Plan
   if (!template.frame) classes.push('pc--noframe')
   if (template.cropMarks) classes.push('pc--crops')
   if (template.inkSaver) classes.push('pc--ink-saver')
-  const photoScale = (card.photoScale || 100) / 100
-  // Geser maksimum (persen ukuran bingkai) = setengah ruang lebih dari scale.
-  const panMax = ((photoScale - 1) / 2) * 100
-  const photoX = ((50 - card.photoX) / 50) * panMax
-  const photoY = ((50 - card.photoY) / 50) * panMax
-
   return (
-    <div
-      ref={ref}
-      className={classes.join(' ')}
-      style={{
-        ...templateVars(template),
-        '--pc-photo-scale': String(photoScale),
-        '--pc-photo-x': `${photoX}%`,
-        '--pc-photo-y': `${photoY}%`,
-      } as CSSProperties}
-    >
+    <div ref={ref} className={classes.join(' ')} style={templateVars(template)}>
       <header className="pc-header">
         <div className="pc-logos">
           {template.logoLeft && <img className="pc-logo" src={template.logoLeft} alt="" />}
@@ -65,7 +51,11 @@ export const PlantCardTemplate = forwardRef<HTMLDivElement, Props>(function Plan
 
       <figure className="pc-photo">
         {card.photo ? (
-          <img src={card.photo} alt={name} style={{ objectPosition: `${card.photoX}% ${card.photoY}%` }} />
+          <img
+            src={card.photo}
+            alt={name}
+            style={{ objectPosition: `${safePhotoPoint(card.photoX)}% ${safePhotoPoint(card.photoY)}%`, transform: photoTransform(card) }}
+          />
         ) : (
           <div className="pc-photo-empty">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -92,7 +82,7 @@ export const PlantCardTemplate = forwardRef<HTMLDivElement, Props>(function Plan
         <div className="pc-qr-tile">
           {qrOk ? <QrCode value={card.qrUrl.trim()} className="pc-qr-svg" color="#111a15" /> : <div className="pc-qr-empty">Masukkan URL untuk membuat QR</div>}
         </div>
-        <p className="pc-qr-caption">{template.qrCaption}</p>
+        {template.qrCaption.trim() && <p className="pc-qr-caption">{template.qrCaption}</p>}
       </aside>
 
       <div className="pc-marks" aria-hidden="true">
