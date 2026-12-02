@@ -109,7 +109,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(var(--pc-photo-scale, 1));
+  /* Translate dulu baru scale: geser X/Y tetap bekerja walau rasio foto sama
+     dengan bingkai (object-position saja tidak punya ruang). */
+  transform: translate(var(--pc-photo-x, 0%), var(--pc-photo-y, 0%)) scale(var(--pc-photo-scale, 1));
   transform-origin: center;
 }
 .pc-photo-empty {

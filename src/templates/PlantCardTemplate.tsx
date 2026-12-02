@@ -35,9 +35,22 @@ export const PlantCardTemplate = forwardRef<HTMLDivElement, Props>(function Plan
   if (template.cropMarks) classes.push('pc--crops')
   if (template.inkSaver) classes.push('pc--ink-saver')
   const photoScale = (card.photoScale || 100) / 100
+  // Geser maksimum (persen ukuran bingkai) = setengah ruang lebih dari scale.
+  const panMax = ((photoScale - 1) / 2) * 100
+  const photoX = ((50 - card.photoX) / 50) * panMax
+  const photoY = ((50 - card.photoY) / 50) * panMax
 
   return (
-    <div ref={ref} className={classes.join(' ')} style={{ ...templateVars(template), '--pc-photo-scale': String(photoScale) } as CSSProperties}>
+    <div
+      ref={ref}
+      className={classes.join(' ')}
+      style={{
+        ...templateVars(template),
+        '--pc-photo-scale': String(photoScale),
+        '--pc-photo-x': `${photoX}%`,
+        '--pc-photo-y': `${photoY}%`,
+      } as CSSProperties}
+    >
       <header className="pc-header">
         <div className="pc-logos">
           {template.logoLeft && <img className="pc-logo" src={template.logoLeft} alt="" />}
