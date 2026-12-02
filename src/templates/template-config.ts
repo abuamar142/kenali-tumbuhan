@@ -58,9 +58,11 @@ export function cardPx(paper?: PaperSize | null) {
   return { width: (mm.width / 25.4) * 96, height: (mm.height / 25.4) * 96 }
 }
 
-/** Skala desain relatif terhadap B5 (semua ukuran CSS memakai faktor ini). */
+/** Skala desain relatif terhadap B5 (semua ukuran CSS memakai faktor ini).
+ *  Pakai rasio terkecil agar kertas yang rasionya beda (A4) tidak terpotong. */
 export function paperScale(paper?: PaperSize | null) {
-  return paperMm(paper).width / PAPER_MM.B5.width
+  const mm = paperMm(paper)
+  return Math.min(mm.width / PAPER_MM.B5.width, mm.height / PAPER_MM.B5.height)
 }
 
 /** Turunkan palet warna dan ukuran kartu dari template. */
@@ -80,7 +82,30 @@ export function templateVars(t: TemplateConfig): CSSProperties {
   } as CSSProperties
 }
 
+const text = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback)
+const flag = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
+
+/** Gabungkan template tersimpan dengan default, dengan validasi nilai impor. */
 export function mergeTemplate(saved?: Partial<TemplateConfig> | null): TemplateConfig {
-  const merged = { ...DEFAULT_TEMPLATE, ...(saved ?? {}) }
-  return { ...merged, qrScale: Math.min(120, Math.max(70, Number(merged.qrScale) || 100)) }
+  const d = DEFAULT_TEMPLATE
+  const s = saved ?? {}
+  const layout = CARD_LAYOUTS.some((l) => l.id === s.layout) ? (s.layout as CardLayout) : d.layout
+  const paper = s.paper && s.paper in PAPER_MM ? s.paper : d.paper
+  return {
+    logoLeft: text(s.logoLeft, d.logoLeft),
+    logoRight: text(s.logoRight, d.logoRight),
+    title: text(s.title, d.title),
+    subtitle: text(s.subtitle, d.subtitle),
+    footer: text(s.footer, d.footer),
+    extraInfo: text(s.extraInfo, d.extraInfo),
+    sourceLabel: text(s.sourceLabel, d.sourceLabel),
+    primaryColor: isHexColor(String(s.primaryColor ?? '')) ? String(s.primaryColor) : d.primaryColor,
+    layout,
+    paper,
+    frame: flag(s.frame, d.frame),
+    cropMarks: flag(s.cropMarks, d.cropMarks),
+    qrScale: Math.min(120, Math.max(70, Number(s.qrScale) || d.qrScale)),
+    qrCaption: text(s.qrCaption, d.qrCaption),
+    inkSaver: flag(s.inkSaver, d.inkSaver),
+  }
 }

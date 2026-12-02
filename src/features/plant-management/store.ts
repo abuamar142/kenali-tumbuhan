@@ -3,10 +3,40 @@ import type { BackupFile, PlantCard, TemplateConfig } from '@/types'
 import { storage } from '@/lib/storage'
 import { uid } from '@/lib/id'
 import { DEFAULT_TEMPLATE, mergeTemplate } from '@/templates/template-config'
+import { safePhotoPoint, safePhotoScale } from '@/lib/photo'
 
 export function emptyCard(): PlantCard {
   const now = Date.now()
   return { id: uid(), name: '', latinName: '', family: '', source: '', qrUrl: '', photo: '', photoX: 50, photoY: 50, photoScale: 100, createdAt: now, updatedAt: now }
+}
+
+/** Pesan saat penyimpanan browser gagal; ditampilkan sebagai banner di App. */
+export const STORAGE_SAVE_ERROR = 'Penyimpanan browser gagal (mungkin penuh atau diblokir). Ekspor JSON sebagai cadangan; perubahan mungkin tidak tersimpan.'
+export const STORAGE_LOAD_ERROR = 'Data tersimpan tidak bisa dibaca karena penyimpanan browser bermasalah.'
+
+/** Bersihkan data kartu dari file backup/impor: tipe dan rentang nilai dijepit. */
+function normalizeCard(v: unknown): PlantCard | null {
+  if (!v || typeof v !== 'object') return null
+  const c = v as Partial<PlantCard>
+  if (typeof c.id !== 'string' || !c.id) return null
+  const str = (x: unknown) => (typeof x === 'string' ? x : '')
+  const now = Date.now()
+  return {
+    ...emptyCard(),
+    ...c,
+    id: c.id,
+    name: str(c.name),
+    latinName: str(c.latinName),
+    family: str(c.family),
+    source: str(c.source),
+    qrUrl: str(c.qrUrl),
+    photo: str(c.photo),
+    photoX: safePhotoPoint(c.photoX),
+    photoY: safePhotoPoint(c.photoY),
+    photoScale: safePhotoScale(c.photoScale),
+    createdAt: Number(c.createdAt) || now,
+    updatedAt: Number(c.updatedAt) || now,
+  }
 }
 
 const CONTENT_KEYS = ['name', 'latinName', 'family', 'source', 'qrUrl', 'photo', 'photoX', 'photoY', 'photoScale'] as const
@@ -36,29 +66,39 @@ export function usePlantStore() {
   const [cards, setCards] = useState<PlantCard[]>([])
   const [draft, setDraftState] = useState<PlantCard>(emptyCard)
   const [template, setTemplateState] = useState<TemplateConfig>(DEFAULT_TEMPLATE)
+  const [storageError, setStorageError] = useState<string | null>(null)
+
+  /** Jangan biarkan kegagalan simpan hilang senyap: tampilkan banner, hapus saat sukses. */
+  const track = useCallback((p: Promise<unknown>) => {
+    p.then(() => setStorageError(null)).catch(() => setStorageError(STORAGE_SAVE_ERROR))
+  }, [])
 
   useEffect(() => {
     Promise.all([storage.loadCards(), storage.loadDraft(), storage.loadTemplate()])
       .then(([c, d, t]) => {
-        // Kartu lama belum punya photoScale; beri default 100 saat dimuat.
-        setCards(c.map((card) => ({ ...emptyCard(), ...card })))
-        if (d) setDraftState({ ...emptyCard(), ...d })
+        setCards(c.map(normalizeCard).filter((x): x is PlantCard => !!x))
+        const loadedDraft = d ? normalizeCard(d) : null
+        if (loadedDraft) setDraftState(loadedDraft)
         setTemplateState(mergeTemplate(t))
       })
+      .catch(() => setStorageError(STORAGE_LOAD_ERROR))
       .finally(() => setReady(true))
   }, [])
 
-  useDebouncedEffect(() => void storage.saveDraft(draft), [draft], 400)
-  useDebouncedEffect(() => void storage.saveTemplate(template), [template], 300)
+  useDebouncedEffect(() => track(storage.saveDraft(draft)), [draft, track], 400)
+  useDebouncedEffect(() => track(storage.saveTemplate(template)), [template, track], 300)
 
   const saved = useMemo(() => cards.find((c) => c.id === draft.id), [cards, draft.id])
   const isDirty = saved ? !sameContent(saved, draft) : hasContent(draft)
 
-  const persist = useCallback((next: PlantCard[]) => {
-    const sorted = [...next].sort((a, b) => b.updatedAt - a.updatedAt)
-    setCards(sorted)
-    void storage.saveCards(sorted)
-  }, [])
+  const persist = useCallback(
+    (next: PlantCard[]) => {
+      const sorted = [...next].sort((a, b) => b.updatedAt - a.updatedAt)
+      setCards(sorted)
+      track(storage.saveCards(sorted))
+    },
+    [track],
+  )
 
   const updateDraft = useCallback((patch: Partial<PlantCard>) => setDraftState((d) => ({ ...d, ...patch })), [])
 
@@ -114,13 +154,11 @@ export function usePlantStore() {
     (data: unknown) => {
       const b = data as Partial<BackupFile>
       if (!b || b.app !== 'kartu-tanaman' || !Array.isArray(b.cards)) throw new Error('File bukan backup Kartu Tanaman.')
-      const incoming = b.cards
-        .filter((c) => c && typeof c.id === 'string')
-        .map((c) => ({ ...emptyCard(), ...c }))
+      const incoming = b.cards.map(normalizeCard).filter((x): x is PlantCard => !!x)
       const ids = new Set(incoming.map((c) => c.id))
       persist([...incoming, ...cards.filter((c) => !ids.has(c.id))])
       if (b.template) setTemplateState(mergeTemplate(b.template))
-      return incoming.length
+      return { imported: incoming.length, skipped: b.cards.length - incoming.length }
     },
     [cards, persist],
   )
@@ -129,6 +167,7 @@ export function usePlantStore() {
     ready, cards, draft, isDirty, isSaved: Boolean(saved), template,
     updateDraft, saveDraft, newCard, openCard, duplicateCard, removeCard,
     setTemplate, resetTemplate, exportBackup, importBackup,
+    storageError, dismissStorageError: () => setStorageError(null),
   }
 }
 
