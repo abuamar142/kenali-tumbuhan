@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { FileDown, ImageDown, Layers, Leaf, PencilLine, Plus, Printer, Save, SlidersHorizontal } from 'lucide-react'
+import { AlertTriangle, FileDown, ImageDown, Layers, Leaf, PencilLine, Plus, Printer, Save, SlidersHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
 import type { PlantCard } from '@/types'
 import { Button } from '@/components/ui/Button'
@@ -41,6 +41,17 @@ export default function App() {
   const [printCards, setPrintCards] = useState<PlantCard[] | null>(null)
   const editorScroll = useRef<HTMLDivElement>(null)
   const scrollEditorTop = () => editorScroll.current?.scrollTo({ top: 0 })
+
+  /** window.print() no-op bila situs dibuka sebagai PWA standalone di iOS. */
+  const printUnavailable = () => {
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent)
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
+    if (ios && standalone) {
+      toast.error('Cetak tidak tersedia di mode aplikasi', { description: 'Buka situs ini di Safari, atau gunakan tombol PDF.' })
+      return true
+    }
+    return false
+  }
   const { draft, template } = store
 
   const ensureValid = useCallback(() => {
@@ -118,7 +129,7 @@ export default function App() {
   }
 
   const print = () => {
-    if (!ensureValid()) return
+    if (!ensureValid() || printUnavailable()) return
     void withPrintCards(null, () => window.print())
   }
   const paper = store.template.paper
@@ -132,11 +143,15 @@ export default function App() {
   }
   const printAll = () => {
     const ok = validCards()
-    if (ok.length) void withPrintCards(ok, () => window.print())
+    if (ok.length && !printUnavailable()) void withPrintCards(ok, () => window.print())
+  }
+  const warnBulkPdf = (n: number) => {
+    if (n > 12) toast.warning(`Mengekspor ${n} kartu sekaligus`, { description: 'Di HP bisa lambat atau kehabisan memori; pecah jadi beberapa pilihan bila perlu.' })
   }
   const pdfAll = () => {
     const ok = validCards()
     if (!ok.length) return
+    warnBulkPdf(ok.length)
     void run(`Membuat PDF ${ok.length} kartu…`, () => withPrintCards(ok, () => exportPdf(getPrintNodes(), 'kartu-tanaman-semua', paper)), `PDF ${ok.length} kartu berhasil diunduh`)
   }
 
@@ -150,11 +165,12 @@ export default function App() {
   }
   const printSelected = (ids: string[]) => {
     const ok = pickCards(ids)
-    if (ok.length) void withPrintCards(ok, () => window.print())
+    if (ok.length && !printUnavailable()) void withPrintCards(ok, () => window.print())
   }
   const pdfSelected = (ids: string[]) => {
     const ok = pickCards(ids)
     if (!ok.length) return
+    warnBulkPdf(ok.length)
     void run(`Membuat PDF ${ok.length} kartu…`, () => withPrintCards(ok, () => exportPdf(getPrintNodes(), 'kartu-tanaman-terpilih', paper)), `PDF ${ok.length} kartu berhasil diunduh`)
   }
 
@@ -163,7 +179,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    <div className="app-shell flex flex-col overflow-hidden">
       {/* Top bar */}
       <header className="z-20 flex h-14 shrink-0 items-center gap-3 border-b border-stone-200 bg-white/90 px-3 backdrop-blur sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -183,7 +199,7 @@ export default function App() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" icon={<Plus className="size-4" />} onClick={newCard} className="max-sm:px-2.5">
+          <Button variant="ghost" icon={<Plus className="size-4" />} onClick={newCard} aria-label="Kartu baru" title="Kartu baru" className="max-sm:px-2.5">
             <span className="max-sm:hidden">Baru</span>
           </Button>
           <Button variant="primary" icon={<Save className="size-4" />} onClick={save} title="Simpan (Ctrl+S)">
@@ -192,10 +208,20 @@ export default function App() {
         </div>
       </header>
 
+      {store.storageError && (
+        <div role="alert" className="flex shrink-0 items-start gap-2 border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+          <span className="min-w-0 flex-1">{store.storageError}</span>
+          <button type="button" onClick={store.dismissStorageError} className="shrink-0 rounded px-1.5 py-0.5 font-semibold hover:bg-amber-100">
+            Tutup
+          </button>
+        </div>
+      )}
+
       {/* Mobile switch */}
       <div className="flex shrink-0 gap-1 border-b border-stone-200 bg-white p-1.5 lg:hidden">
         {(['edit', 'preview'] as View[]).map((v) => (
-          <button key={v} type="button" onClick={() => setView(v)} className={`flex-1 rounded-lg py-2 text-sm font-semibold ${view === v ? 'bg-forest-50 text-forest-800' : 'text-stone-500'}`}>
+          <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v} className={`flex-1 rounded-lg py-2 text-sm font-semibold ${view === v ? 'bg-forest-50 text-forest-800' : 'text-stone-500'}`}>
             {v === 'edit' ? 'Editor' : 'Pratinjau'}
           </button>
         ))}
@@ -268,8 +294,9 @@ export default function App() {
                 }}
                 onImportJson={async (f) => {
                   try {
-                    const n = store.importBackup(JSON.parse(await f.text()))
-                    toast.success(`${n} kartu diimpor`)
+                    const { imported, skipped } = store.importBackup(JSON.parse(await f.text()))
+                    if (skipped) toast.warning(`${imported} kartu diimpor, ${skipped} dilewati`, { description: 'Entri tanpa id valid dilewati.' })
+                    else toast.success(`${imported} kartu diimpor`)
                   } catch (e) {
                     toast.error('Impor gagal', { description: (e as Error).message })
                   }
@@ -305,7 +332,7 @@ export default function App() {
         </main>
       </div>
 
-      <PrintRoot cards={printCards ?? [draft]} template={template} />
+      <PrintRoot cards={printCards ?? []} template={template} />
     </div>
   )
 }

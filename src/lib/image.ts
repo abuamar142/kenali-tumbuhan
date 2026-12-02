@@ -20,6 +20,9 @@ function loadImage(src: string): Promise<HTMLImageElement> {
  * Foto: JPEG (ringan untuk disimpan). Logo: PNG (transparansi terjaga).
  */
 export async function readImage(file: File, opts: { maxSize: number; kind: 'photo' | 'logo' }): Promise<string> {
+  if (/image\/hei[cf]/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) {
+    throw new Error('Foto HEIC/HEIF belum didukung. Di iPhone pilih “Paling Kompatibel” atau unggah JPG/PNG.')
+  }
   if (!isAcceptedImage(file)) throw new Error('Format harus JPG, JPEG, PNG, atau WebP.')
   if (file.size > 25 * 1024 * 1024) throw new Error('Ukuran file maksimal 25 MB.')
   const url = URL.createObjectURL(file)

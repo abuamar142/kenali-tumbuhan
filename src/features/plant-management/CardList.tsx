@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Copy, Download, FileDown, Leaf, Plus, Printer, Search, Trash2, Upload } from 'lucide-react'
 import type { PlantCard } from '@/types'
 import { Button, IconButton } from '@/components/ui/Button'
+import { photoTransform } from '@/lib/photo'
 
 interface Props {
   cards: PlantCard[]
@@ -25,7 +26,6 @@ export function CardList(p: Props) {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Set<string>>(new Set())
   const file = useRef<HTMLInputElement>(null)
-  const selectedIds = p.cards.filter((c) => sel.has(c.id)).map((c) => c.id)
   const toggleSel = (id: string) =>
     setSel((prev) => {
       const next = new Set(prev)
@@ -37,6 +37,8 @@ export function CardList(p: Props) {
     const s = q.trim().toLowerCase()
     return s ? p.cards.filter((c) => `${c.name} ${c.latinName} ${c.family}`.toLowerCase().includes(s)) : p.cards
   }, [p.cards, q])
+  // Hanya kartu yang terlihat di filter yang dihitung "terpilih".
+  const selectedIds = list.filter((c) => sel.has(c.id)).map((c) => c.id)
 
   return (
     <div className="space-y-5">
@@ -99,7 +101,7 @@ export function CardList(p: Props) {
                           src={c.photo}
                           alt=""
                           className="size-full object-cover"
-                          style={{ objectPosition: `${c.photoX}% ${c.photoY}%`, transform: `scale(${(c.photoScale || 100) / 100})` }}
+                          style={{ objectPosition: `${c.photoX}% ${c.photoY}%`, transform: photoTransform(c) }}
                         />
                       )}
                     </div>

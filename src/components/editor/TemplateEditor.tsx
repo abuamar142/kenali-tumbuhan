@@ -92,6 +92,7 @@ export function TemplateEditor({ template, onChange, onReset }: Props) {
               key={l.id}
               type="button"
               onClick={() => onChange({ layout: l.id })}
+              aria-pressed={template.layout === l.id}
               className={`rounded-xl border p-3 text-left transition ${template.layout === l.id ? 'border-forest-600 bg-forest-50 ring-1 ring-forest-600' : 'border-stone-300/80 bg-white hover:border-stone-400'}`}
             >
               <LayoutThumb id={l.id} paper={template.paper} />
