@@ -104,7 +104,7 @@ export default function App() {
   }, [save])
 
   /** Render kartu tertentu ke PrintRoot, jalankan aksi, lalu kembalikan ke draft. */
-  const withPrintCards = async (cards: PlantCard[] | null, fn: () => Promise<void> | void) => {
+  const withPrintCards = async (cards: PlantCard[], fn: () => Promise<void> | void) => {
     flushSync(() => setPrintCards(cards))
     try {
       await waitForAssets()
@@ -130,11 +130,11 @@ export default function App() {
 
   const print = () => {
     if (!ensureValid() || printUnavailable()) return
-    void withPrintCards(null, () => window.print())
+    void withPrintCards([draft], () => window.print())
   }
   const paper = store.template.paper
-  const png = () => ensureValid() && run('Membuat PNG 300 DPI…', () => withPrintCards(null, () => exportPng(getPrintNodes()[0], slugify(draft.name), paper)), 'PNG berhasil diunduh')
-  const pdf = () => ensureValid() && run(`Membuat PDF ${paper}…`, () => withPrintCards(null, () => exportPdf(getPrintNodes(), slugify(draft.name), paper)), 'PDF berhasil diunduh')
+  const png = () => ensureValid() && run('Membuat PNG 300 DPI…', () => withPrintCards([draft], () => exportPng(getPrintNodes()[0], slugify(draft.name), paper)), 'PNG berhasil diunduh')
+  const pdf = () => ensureValid() && run(`Membuat PDF ${paper}…`, () => withPrintCards([draft], () => exportPdf(getPrintNodes(), slugify(draft.name), paper)), 'PDF berhasil diunduh')
 
   const validCards = () => {
     const ok = store.cards.filter((c) => Object.keys(validateCard(c)).length === 0)
