@@ -13,10 +13,14 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2.2.0
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run build
+      # Regresi UI: mobile no-scroll, banner gagal simpan, impor jahat,
+      # ekspor PNG/PDF + QR, seleksi filter. Preview server dibuat otomatis.
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:e2e
