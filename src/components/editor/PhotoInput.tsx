@@ -31,6 +31,7 @@ export function PhotoInput({ value, onChange, invalid }: Props) {
 
   return (
     <div
+      className="relative"
       onDragOver={(e) => {
         e.preventDefault()
         setDrag(true)

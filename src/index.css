@@ -24,6 +24,7 @@
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    overflow: hidden;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-forest-500;
@@ -38,7 +39,9 @@
 .print-root {
   position: fixed;
   left: -20000px;
-  top: 0;
+  /* Jangan taruh di top:0 — kartu setinggi halaman bisa memperpanjang dokumen
+     dan membuat body ikut scroll di HP. */
+  top: -10000px;
   pointer-events: none;
 }
 
@@ -49,6 +52,7 @@
     padding: 0 !important;
     background: #fff !important;
     height: auto !important;
+    overflow: visible !important;
   }
   #root,
   [data-sonner-toaster] {

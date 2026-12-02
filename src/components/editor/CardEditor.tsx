@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { CheckCircle2, ExternalLink, Sparkles } from 'lucide-react'
+import { CheckCircle2, ExternalLink, RotateCcw, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import type { PlantCard } from '@/types'
+import { Button } from '@/components/ui/Button'
 import { Field, Section, TextInput } from '@/components/ui/Field'
 import { BrinSearch } from '@/features/brin-search/BrinSearch'
 import { fetchBrinPhoto } from '@/features/brin-search/brin'
@@ -76,7 +77,7 @@ export function CardEditor({ card, onChange, showAllErrors }: Props) {
             fetchBrinPhoto(p.image)
               .then((photo) => {
                 if (req !== photoReq.current) return
-                onChange({ photo, photoX: 50, photoY: 50, photoScale: 100 })
+                onChange({ photo, photoX: 50, photoY: 50, photoScale: 110 })
                 setTouched((t) => ({ ...t, photo: true }))
                 toast.success('Foto dari Kebun Raya BRIN ditambahkan', { id: toastId })
               })
@@ -146,17 +147,29 @@ export function CardEditor({ card, onChange, showAllErrors }: Props) {
             value={card.photo}
             invalid={!!err('photo')}
             onChange={(photo) => {
-              onChange({ photo, photoX: 50, photoY: 50, photoScale: 100 })
+              onChange({ photo, photoX: 50, photoY: 50, photoScale: 110 })
               touch('photo')
             }}
           />
         </Field>
         {card.photo && (
+          <>
           <div className="grid gap-4 sm:grid-cols-3">
             <Slider id="f-photo-x" label="Geser horizontal" value={card.photoX} onChange={(photoX) => onChange({ photoX })} />
             <Slider id="f-photo-y" label="Geser vertikal" value={card.photoY} onChange={(photoY) => onChange({ photoY })} />
-            <Slider id="f-photo-zoom" label="Zoom" value={card.photoScale ?? 100} min={100} max={200} unit="%" onChange={(photoScale) => onChange({ photoScale })} />
+            <Slider id="f-photo-zoom" label="Zoom" value={card.photoScale ?? 100} min={100} max={250} unit="%" onChange={(photoScale) => onChange({ photoScale })} />
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-stone-500">
+              {(card.photoScale ?? 100) <= 100
+                ? 'Geser baru terasa setelah Zoom di atas 100%.'
+                : 'Geser foto dengan slider, atau reset untuk kembali ke tengah.'}
+            </p>
+            <Button size="sm" variant="ghost" icon={<RotateCcw className="size-3.5" />} onClick={() => onChange({ photoX: 50, photoY: 50, photoScale: 110 })}>
+              Reset posisi &amp; zoom
+            </Button>
+          </div>
+          </>
         )}
       </Section>
     </div>
@@ -169,7 +182,15 @@ function Slider({ id, label, value, min = 0, max = 100, unit = '%', onChange }: 
       <span className="flex justify-between text-xs font-medium text-stone-600">
         {label} <span className="tabular-nums text-stone-400">{value}{unit}</span>
       </span>
-      <input id={id} type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-forest-700" />
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="h-10 w-full touch-none accent-forest-700"
+      />
     </label>
   )
 }

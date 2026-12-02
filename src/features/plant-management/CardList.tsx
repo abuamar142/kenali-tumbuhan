@@ -94,7 +94,14 @@ export function CardList(p: Props) {
                       />
                     </label>
                     <div className="h-14 w-11 shrink-0 overflow-hidden rounded-md bg-forest-100">
-                      {c.photo && <img src={c.photo} alt="" className="size-full object-cover" style={{ objectPosition: `${c.photoX}% ${c.photoY}%` }} />}
+                      {c.photo && (
+                        <img
+                          src={c.photo}
+                          alt=""
+                          className="size-full object-cover"
+                          style={{ objectPosition: `${c.photoX}% ${c.photoY}%`, transform: `scale(${(c.photoScale || 100) / 100})` }}
+                        />
+                      )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink">{c.name || 'Tanpa nama'}</p>

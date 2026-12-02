@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { FileDown, ImageDown, Layers, Leaf, PencilLine, Plus, Printer, Save, SlidersHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
@@ -39,6 +39,8 @@ export default function App() {
   const [showErrors, setShowErrors] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [printCards, setPrintCards] = useState<PlantCard[] | null>(null)
+  const editorScroll = useRef<HTMLDivElement>(null)
+  const scrollEditorTop = () => editorScroll.current?.scrollTo({ top: 0 })
   const { draft, template } = store
 
   const ensureValid = useCallback(() => {
@@ -72,6 +74,7 @@ export default function App() {
   const newCard = async () => {
     if (!(await guardDirty())) return
     store.newCard()
+    scrollEditorTop()
     setShowErrors(false)
     setTab('editor')
     setView('edit')
@@ -160,7 +163,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden">
       {/* Top bar */}
       <header className="z-20 flex h-14 shrink-0 items-center gap-3 border-b border-stone-200 bg-white/90 px-3 backdrop-blur sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -218,7 +221,7 @@ export default function App() {
               </button>
             ))}
           </nav>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          <div ref={editorScroll} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
             {tab === 'editor' && <CardEditor key={draft.id} card={draft} onChange={store.updateDraft} showAllErrors={showErrors} />}
             {tab === 'cards' && (
               <CardList
@@ -231,11 +234,13 @@ export default function App() {
                   store.openCard(id)
                   setShowErrors(false)
                   setTab('editor')
+                  scrollEditorTop()
                 }}
                 onDuplicate={async (id) => {
                   if (!(await guardDirty())) return
                   store.duplicateCard(id)
                   setTab('editor')
+                  scrollEditorTop()
                   toast.success('Kartu diduplikasi', { description: 'Ubah data seperlunya lalu simpan.' })
                 }}
                 onDelete={async (c) => {

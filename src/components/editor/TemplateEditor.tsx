@@ -118,7 +118,7 @@ export function TemplateEditor({ template, onChange, onReset }: Props) {
             step={5}
             value={template.qrScale}
             onChange={(e) => onChange({ qrScale: Number(e.target.value) })}
-            className="w-full accent-forest-700"
+            className="h-10 w-full touch-none accent-forest-700"
           />
         </div>
       </Section>
